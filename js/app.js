@@ -14,6 +14,7 @@ let activeFilter = 'all';
 let searchQuery = '';
 let selectedCatId = null;
 let settingsOpen = false;
+let requestOpen = false;
 let starFilterOnly = false;
 let longPressTimer = null;
 let sheetCloseTimer = null;
@@ -59,6 +60,10 @@ const el = {
   settingsScreen: document.getElementById('settings-screen'),
   btnSettingsBack: document.getElementById('btn-settings-back'),
   settingsBody: document.getElementById('settings-body'),
+
+  requestScreen: document.getElementById('request-screen'),
+  btnRequestBack: document.getElementById('btn-request-back'),
+  requestBody: document.getElementById('request-body'),
 
   setupOverlay: document.getElementById('setup-overlay'),
   setupForm: document.getElementById('setup-form'),
@@ -512,7 +517,6 @@ function renderRequestList() {
     el.requestList.innerHTML = `
       <div class="empty-state">
         <h3>Henüz istek yok</h3>
-        <p>Bir ayet, hadis, söz veya konu gönderdiğinizde /zamanli-nabe ile nabeler üretilir.</p>
       </div>
     `;
     return;
@@ -795,21 +799,32 @@ function openChatOverflowSheet(catId) {
   });
 }
 
-function openNewRequestSheet() {
+function closeNewRequestScreen({ fromPopState = false } = {}) {
+  if (!requestOpen) return;
+  requestOpen = false;
+  el.requestScreen.classList.add('hidden');
+  el.requestBody.innerHTML = '';
+  if (!fromPopState && history.state?.nabeRequest) {
+    history.back();
+  }
+}
+
+el.btnRequestBack.addEventListener('click', () => closeNewRequestScreen());
+
+function openNewRequestScreen({ pushHistory = true } = {}) {
   let count = store.queue.defaultCount || DEFAULT_COUNT;
   const promptVal = store.queue.defaultPrompt || DEFAULT_PROMPT;
 
-  openSheet(`
-    <h3 class="sheet-title">Yeni Nabe İsteği</h3>
-    <p class="sheet-subtitle">İsteğiniz kuyruğa eklenir; /zamanli-nabe çalıştığında nabeler üretilir.</p>
-    <form id="req-form" class="form-stack">
+  requestOpen = true;
+  el.requestBody.innerHTML = `
+    <form id="req-form" class="form-stack" style="padding-top:8px;">
       <label class="field-label">
-        <span>Girdi (Ayet, hadis, söz veya konu)</span>
-        <textarea id="req-seed" class="text-area" placeholder="Örn: Sabır, musibetin ilk anında gösterilendir…" required></textarea>
+        <span>Girdi</span>
+        <textarea id="req-seed" class="text-area" required></textarea>
       </label>
 
       <div class="field-label">
-        <span>Üretilecek Adet</span>
+        <span>Adet</span>
         <div class="count-row">
           <div class="stepper">
             <button type="button" class="stepper-btn" id="cnt-minus">−</button>
@@ -825,22 +840,25 @@ function openNewRequestSheet() {
       </div>
 
       <label class="field-label">
-        <span>Üretim Prompt'u (İsterseniz değiştirebilirsiniz)</span>
+        <span>Prompt</span>
         <textarea id="req-prompt" class="text-area sm">${esc(promptVal)}</textarea>
       </label>
 
       <div class="form-error hidden" id="req-error"></div>
-      <div class="btn-row">
-        <button type="button" class="secondary-btn" id="btn-req-cancel">Vazgeç</button>
-        <button type="submit" class="primary-btn">Kuyruğa Gönder</button>
-      </div>
+      <button type="submit" class="primary-btn full">Gönder</button>
     </form>
-  `);
+  `;
+
+  el.requestBody.scrollTop = 0;
+  el.requestScreen.classList.remove('hidden');
+  if (pushHistory) {
+    history.pushState({ nabeRequest: true }, '');
+  }
 
   const cntEl = document.getElementById('cnt-val');
   const syncCountUI = () => {
     cntEl.textContent = String(count);
-    document.querySelectorAll('[data-qcnt]').forEach((b) => {
+    el.requestBody.querySelectorAll('[data-qcnt]').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.qcnt) === count);
     });
   };
@@ -853,14 +871,13 @@ function openNewRequestSheet() {
     count = Math.min(100, count + 5);
     syncCountUI();
   });
-  document.querySelectorAll('[data-qcnt]').forEach((b) => {
+  el.requestBody.querySelectorAll('[data-qcnt]').forEach((b) => {
     b.addEventListener('click', () => {
       count = Number(b.dataset.qcnt);
       syncCountUI();
     });
   });
 
-  document.getElementById('btn-req-cancel').addEventListener('click', closeSheet);
   document.getElementById('req-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const seed = document.getElementById('req-seed').value;
@@ -868,7 +885,7 @@ function openNewRequestSheet() {
     const errEl = document.getElementById('req-error');
     try {
       await store.addQueueRequest({ seed, count, prompt });
-      closeSheet();
+      closeNewRequestScreen();
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -1021,8 +1038,8 @@ el.historyList.addEventListener('click', (e) => {
   });
 });
 
-el.fabNewRequest.addEventListener('click', openNewRequestSheet);
-el.btnNewRequestInline.addEventListener('click', openNewRequestSheet);
+el.fabNewRequest.addEventListener('click', () => openNewRequestScreen());
+el.btnNewRequestInline.addEventListener('click', () => openNewRequestScreen());
 
 el.requestList.addEventListener('click', async (e) => {
   const del = e.target.closest('[data-delete-req]');
@@ -1053,6 +1070,10 @@ window.addEventListener('popstate', () => {
     closeSheet();
     return;
   }
+  if (requestOpen) {
+    closeNewRequestScreen({ fromPopState: true });
+    return;
+  }
   if (settingsOpen) {
     closeSettingsScreen({ fromPopState: true });
     return;
@@ -1065,6 +1086,7 @@ window.addEventListener('popstate', () => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!el.sheetBackdrop.classList.contains('hidden')) closeSheet();
+    else if (requestOpen) closeNewRequestScreen();
     else if (settingsOpen) closeSettingsScreen();
   }
 });

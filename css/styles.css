@@ -210,9 +210,9 @@ a {
     inset: 0;
     background-image: var(--wp-wallpaper);
     background-repeat: repeat;
-    background-size: 412.5px 749.25px;
+    background-size: 360px 654px;
     background-position: top center;
-    opacity: 0.065;
+    opacity: 0.115;
     pointer-events: none;
   }
 
@@ -743,9 +743,9 @@ a {
   inset: 0;
   background-image: var(--wp-wallpaper);
   background-repeat: repeat;
-  background-size: 412.5px 749.25px;
+  background-size: 360px 654px;
   background-position: top center;
-  opacity: 0.065;
+  opacity: 0.115;
   pointer-events: none;
   z-index: 0;
 }
