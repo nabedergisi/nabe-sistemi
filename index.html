@@ -1,64 +1,79 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="monolith">
+<html lang="tr" data-theme="wp-light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#070708" id="meta-theme-color">
+  <meta name="theme-color" content="#075E54" id="meta-theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Nabe">
-  <meta name="description" content="Kategori sohbeti tabanlı kişisel nabe okuma, eleme ve arşiv uygulaması.">
+  <meta name="description" content="Klasik sohbet arayüzlü kişisel nabe okuma, eleme ve arşiv uygulaması.">
   <title>Nabe Sistemi</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Left / Main Pane -->
+    <!-- Left / Main Classic WhatsApp Pane -->
     <aside id="main-pane" class="main-pane">
-      <!-- Top Header -->
-      <header class="top-bar">
-        <div class="top-bar-left" id="header-brand">
-          <h1 class="brand-title">Nabe</h1>
-          <button type="button" id="btn-sync" class="sync-pill" aria-label="Senkronize et">
-            <span class="sync-dot" id="sync-dot"></span>
-            <span id="sync-label">Hazır</span>
-          </button>
+      <!-- Classic WhatsApp Combined Header + Top Tabs -->
+      <header class="wp-appbar">
+        <div class="top-bar">
+          <div class="top-bar-left" id="header-brand">
+            <h1 class="brand-title">Nabe</h1>
+            <button type="button" id="btn-sync" class="sync-pill" aria-label="Senkronize et">
+              <span class="sync-dot" id="sync-dot"></span>
+              <span id="sync-label">Güncel</span>
+            </button>
+          </div>
+
+          <div class="top-bar-search hidden" id="search-bar-wrap">
+            <button type="button" id="btn-close-search" class="icon-btn" aria-label="Aramayı kapat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            </button>
+            <input type="search" id="search-input" class="header-search-input" placeholder="Ara…" autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-clear-search" class="icon-btn hidden" aria-label="Temizle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="top-bar-actions" id="header-actions">
+            <button type="button" id="btn-open-search" class="icon-btn" aria-label="Ara">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/></svg>
+            </button>
+            <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Ayarlar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="12" cy="19" r="1.1"/></svg>
+            </button>
+          </div>
         </div>
 
-        <div class="top-bar-search hidden" id="search-bar-wrap">
-          <button type="button" id="btn-close-search" class="icon-btn" aria-label="Aramayı kapat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <!-- Classic WhatsApp Top Tabs with Smooth Sliding Indicator -->
+        <nav class="wp-tabs" aria-label="Ana sekmeler">
+          <button type="button" class="wp-tab active" data-tab="chats" id="nav-chats">
+            <span>SOHBETLER</span>
+            <span class="wp-tab-badge hidden" id="nav-unread-badge">0</span>
           </button>
-          <input type="search" id="search-input" class="header-search-input" placeholder="Kategori veya nabe ara…" autocomplete="off" spellcheck="false">
-          <button type="button" id="btn-clear-search" class="icon-btn hidden" aria-label="Temizle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <button type="button" class="wp-tab" data-tab="history" id="nav-history">
+            <span>GEÇMİŞ</span>
           </button>
-        </div>
-
-        <div class="top-bar-actions" id="header-actions">
-          <button type="button" id="btn-open-search" class="icon-btn" aria-label="Ara">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/></svg>
+          <button type="button" class="wp-tab" data-tab="requests" id="nav-requests">
+            <span>İSTEKLER</span>
+            <span class="wp-tab-badge hidden" id="nav-queue-badge">0</span>
           </button>
-          <button type="button" id="btn-open-appearance" class="icon-btn" aria-label="Tema ve Yazı Tipi" title="Tema & Yazı Tipi">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/></svg>
-          </button>
-          <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Ayarlar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </div>
+          <div class="wp-tab-indicator" id="wp-tab-indicator"></div>
+        </nav>
       </header>
 
-      <!-- Tab 1: Sohbetler (Categories) -->
+      <!-- Tab 1: Sohbetler (Categories — No Profile Pictures) -->
       <section id="tab-chats" class="tab-view active">
         <div class="filter-bar" id="chat-filters">
           <button type="button" class="filter-chip active" data-filter="all">Tümü</button>
-          <button type="button" class="filter-chip" data-filter="unread">Yeni <span class="chip-count hidden" id="count-unread-chip">0</span></button>
+          <button type="button" class="filter-chip" data-filter="unread">Okunmamış <span class="chip-count hidden" id="count-unread-chip">0</span></button>
           <button type="button" class="filter-chip" data-filter="candidate">Yeni Adaylar</button>
           <button type="button" class="filter-chip" data-filter="starred">
             <span>Yıldızlı</span>
@@ -80,45 +95,19 @@
       <!-- Tab 3: İstekler (Queue) -->
       <section id="tab-requests" class="tab-view">
         <div class="section-subbar">
-          <span class="subbar-note">Antigravity kuyruğuna gönderilen üretim istekleri</span>
+          <span class="subbar-note">Antigravity kuyruğuna gönderilen istekler</span>
           <button type="button" id="btn-new-request-inline" class="accent-pill-btn">+ Yeni İstek</button>
         </div>
         <div id="request-list" class="scroll-list"></div>
       </section>
 
-      <!-- Floating Compose Button (visible on Chats tab) -->
+      <!-- Classic WhatsApp Round Green FAB -->
       <button type="button" id="fab-new-request" class="fab" aria-label="Yeni nabe isteği oluştur">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 8v5"/><path d="M9.5 10.5h5"/></svg>
       </button>
-
-      <!-- Bottom Navigation -->
-      <nav class="bottom-nav" aria-label="Ana menü">
-        <button type="button" class="nav-item active" data-tab="chats" id="nav-chats">
-          <span class="nav-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span class="nav-badge hidden" id="nav-unread-badge">0</span>
-          </span>
-          <span class="nav-label">Sohbetler</span>
-        </button>
-
-        <button type="button" class="nav-item" data-tab="history" id="nav-history">
-          <span class="nav-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-          </span>
-          <span class="nav-label">Geçmiş</span>
-        </button>
-
-        <button type="button" class="nav-item" data-tab="requests" id="nav-requests">
-          <span class="nav-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            <span class="nav-badge hidden" id="nav-queue-badge">0</span>
-          </span>
-          <span class="nav-label">İstekler</span>
-        </button>
-      </nav>
     </aside>
 
-    <!-- Right / Chat Detail Pane -->
+    <!-- Right / Classic WhatsApp Chat Screen (No Profile Picture) -->
     <main id="chat-pane" class="chat-pane">
       <!-- Desktop Empty State -->
       <div id="chat-empty-desktop" class="chat-empty-desktop">
@@ -131,11 +120,10 @@
       <div id="chat-active-view" class="chat-active-view hidden">
         <header class="chat-header">
           <button type="button" id="btn-chat-back" class="icon-btn back-btn" aria-label="Geri dön">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
           </button>
 
           <button type="button" id="btn-chat-title-area" class="chat-header-info" aria-label="Kategori adını düzenle">
-            <div class="avatar sm" id="chat-header-avatar">NB</div>
             <div class="chat-header-text">
               <div class="chat-header-title" id="chat-header-title">Kategori</div>
               <div class="chat-header-sub" id="chat-header-sub">0 beğenilen</div>
@@ -145,10 +133,10 @@
           <div class="chat-header-actions">
             <button type="button" id="btn-chat-star-filter" class="icon-btn" aria-label="Sadece yıldızlılar" title="Sadece yıldızlılar"></button>
             <button type="button" id="btn-chat-export" class="icon-btn" aria-label="Metin dosyası indir" title=".txt İndir">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
             <button type="button" id="btn-chat-menu" class="icon-btn" aria-label="Kategori seçenekleri">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="12" cy="19" r="1.1"/></svg>
             </button>
           </div>
         </header>
@@ -158,7 +146,7 @@
     </main>
   </div>
 
-  <!-- Setup Overlay (when no GitHub token configured yet) -->
+  <!-- Setup Overlay -->
   <div id="setup-overlay" class="overlay hidden">
     <div class="modal-card setup-card">
       <div class="setup-header">
@@ -189,11 +177,13 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet / Modal Container -->
+  <!-- Swipe-Down-To-Close Bottom Sheet Container -->
   <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
     <div id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true">
-      <div class="sheet-handle"></div>
-      <div id="sheet-content"></div>
+      <div class="sheet-drag-zone" id="sheet-drag-zone">
+        <div class="sheet-handle"></div>
+      </div>
+      <div id="sheet-content" class="sheet-content"></div>
     </div>
   </div>
 

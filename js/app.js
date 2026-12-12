@@ -1,15 +1,17 @@
 /**
- * Nabe Sistemi — Multi-Theme 3D Editorial Mobile PWA UI Controller
+ * Nabe Sistemi — Authentic Classic WhatsApp UI Controller
+ * Zero profile pictures • Thumbs-Up Like & Cross Pass SVGs • Swipe-Down Sheets • Silky Fluid Motion
  */
 
 import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js';
-import { THEMES, FONTS, FONT_SIZES, getThemeDef } from './themes.js';
+import { WP_ICONS, THEMES, FONTS, FONT_SIZES } from './themes.js';
 
 const store = new NabeStore();
 
 // UI State
-let activeTab = 'chats'; // chats | history | requests
-let activeFilter = 'all'; // all | unread | candidate | starred
+const TAB_ORDER = ['chats', 'history', 'requests'];
+let activeTab = 'chats';
+let activeFilter = 'all';
 let searchOpen = false;
 let searchQuery = '';
 let selectedCatId = null;
@@ -30,10 +32,14 @@ const el = {
   btnOpenSearch: document.getElementById('btn-open-search'),
   btnCloseSearch: document.getElementById('btn-close-search'),
   btnClearSearch: document.getElementById('btn-clear-search'),
-  btnOpenAppearance: document.getElementById('btn-open-appearance'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnSync: document.getElementById('btn-sync'),
   syncLabel: document.getElementById('sync-label'),
+
+  wpTabs: document.querySelectorAll('.wp-tab'),
+  wpTabIndicator: document.getElementById('wp-tab-indicator'),
+  navUnreadBadge: document.getElementById('nav-unread-badge'),
+  navQueueBadge: document.getElementById('nav-queue-badge'),
 
   tabChats: document.getElementById('tab-chats'),
   tabHistory: document.getElementById('tab-history'),
@@ -49,15 +55,10 @@ const el = {
   btnNewRequestInline: document.getElementById('btn-new-request-inline'),
   fabNewRequest: document.getElementById('fab-new-request'),
 
-  navItems: document.querySelectorAll('.nav-item'),
-  navUnreadBadge: document.getElementById('nav-unread-badge'),
-  navQueueBadge: document.getElementById('nav-queue-badge'),
-
   chatEmptyDesktop: document.getElementById('chat-empty-desktop'),
   chatActiveView: document.getElementById('chat-active-view'),
   btnChatBack: document.getElementById('btn-chat-back'),
   btnChatTitleArea: document.getElementById('btn-chat-title-area'),
-  chatHeaderAvatar: document.getElementById('chat-header-avatar'),
   chatHeaderTitle: document.getElementById('chat-header-title'),
   chatHeaderSub: document.getElementById('chat-header-sub'),
   btnChatStarFilter: document.getElementById('btn-chat-star-filter'),
@@ -73,6 +74,7 @@ const el = {
 
   sheetBackdrop: document.getElementById('sheet-backdrop'),
   sheetPanel: document.getElementById('sheet-panel'),
+  sheetDragZone: document.getElementById('sheet-drag-zone'),
   sheetContent: document.getElementById('sheet-content'),
 
   toast: document.getElementById('toast'),
@@ -81,7 +83,7 @@ const el = {
 };
 
 // ============================================================================
-// Formatting Helpers
+// Helpers
 // ============================================================================
 
 function esc(str) {
@@ -90,16 +92,6 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function getInitials(name) {
-  const words = String(name || '')
-    .trim()
-    .split(/\s+/)
-    .filter((w) => w.length > 0);
-  if (words.length === 0) return 'N';
-  if (words.length === 1) return words[0].slice(0, 2).toLocaleUpperCase('tr-TR');
-  return (words[0][0] + words[1][0]).toLocaleUpperCase('tr-TR');
 }
 
 function formatRelTime(iso) {
@@ -124,13 +116,22 @@ function formatMsgTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) +
+  return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return (
+    d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) +
     ' · ' +
-    d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+  );
 }
 
 // ============================================================================
-// Toast & Animated Bottom Sheet
+// Toast & Smooth Swipe-Down Bottom Sheet
 // ============================================================================
 
 function showToast(message, undoFn = null, duration = 4500) {
@@ -163,35 +164,145 @@ el.toastUndo.addEventListener('click', async () => {
 
 function openSheet(html) {
   clearTimeout(sheetCloseTimer);
-  el.sheetBackdrop.classList.remove('closing', 'hidden');
-  el.sheetBackdrop.setAttribute('aria-hidden', 'false');
   el.sheetContent.innerHTML = html;
+  el.sheetContent.scrollTop = 0;
+  el.sheetPanel.classList.remove('dragging');
+  el.sheetPanel.style.transform = '';
+  el.sheetBackdrop.style.opacity = '';
+  el.sheetBackdrop.classList.remove('hidden', 'open');
+  el.sheetBackdrop.setAttribute('aria-hidden', 'false');
+
+  // Double rAF guarantees smooth slide-up from translate3d(0, 100%, 0) every time
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.sheetBackdrop.classList.add('open');
+    });
+  });
 }
 
 function closeSheet() {
   if (el.sheetBackdrop.classList.contains('hidden')) return;
   clearTimeout(sheetCloseTimer);
-  el.sheetBackdrop.classList.add('closing');
+  el.sheetPanel.classList.remove('dragging');
+  el.sheetPanel.style.transform = '';
+  el.sheetBackdrop.style.opacity = '';
+  el.sheetBackdrop.classList.remove('open');
   el.sheetBackdrop.setAttribute('aria-hidden', 'true');
+
   sheetCloseTimer = setTimeout(() => {
     el.sheetBackdrop.classList.add('hidden');
-    el.sheetBackdrop.classList.remove('closing');
     el.sheetContent.innerHTML = '';
-  }, 180);
+  }, 390);
 }
 
 el.sheetBackdrop.addEventListener('click', (e) => {
   if (e.target === el.sheetBackdrop) closeSheet();
 });
 
+// True Finger-Tracking Swipe-Down-To-Close Gesture for ALL Sheets (including Ayarlar)
+(function bindSheetSwipeDown() {
+  let dragging = false;
+  let startY = 0;
+  let startTime = 0;
+  let currentDy = 0;
+  let allowFromContent = false;
+
+  const canStart = (target) => {
+    if (el.sheetDragZone.contains(target)) return true;
+    // Allow dragging down from inside sheet content when scrolled to top (and not on an input/textarea)
+    if (target.closest('input, textarea, select')) return false;
+    return el.sheetContent.scrollTop <= 1;
+  };
+
+  const onStart = (clientY, target) => {
+    if (!el.sheetBackdrop.classList.contains('open')) return;
+    if (!canStart(target)) return;
+    allowFromContent = !el.sheetDragZone.contains(target);
+    dragging = true;
+    startY = clientY;
+    startTime = performance.now();
+    currentDy = 0;
+  };
+
+  const onMove = (clientY, evt) => {
+    if (!dragging) return;
+    const dy = clientY - startY;
+    // If dragging inside scrollable content and user swipes UP, let native scroll take over
+    if (allowFromContent && dy < 0 && currentDy === 0) {
+      dragging = false;
+      return;
+    }
+    if (dy <= 0) {
+      currentDy = 0;
+      el.sheetPanel.style.transform = 'translate3d(0, 0, 0)';
+      el.sheetBackdrop.style.opacity = '1';
+      return;
+    }
+    if (evt && evt.cancelable) evt.preventDefault();
+    if (!el.sheetPanel.classList.contains('dragging')) {
+      el.sheetPanel.classList.add('dragging');
+    }
+    currentDy = dy;
+    el.sheetPanel.style.transform = `translate3d(0, ${dy}px, 0)`;
+    const fade = Math.max(0.15, 1 - dy / 360);
+    el.sheetBackdrop.style.opacity = String(fade);
+  };
+
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    el.sheetPanel.classList.remove('dragging');
+
+    const elapsed = Math.max(1, performance.now() - startTime);
+    const velocity = currentDy / elapsed; // px/ms
+
+    if (currentDy > 80 || (currentDy > 28 && velocity > 0.42)) {
+      closeSheet();
+    } else {
+      el.sheetPanel.style.transform = '';
+      el.sheetBackdrop.style.opacity = '';
+    }
+    currentDy = 0;
+  };
+
+  // Touch events (Android & iOS)
+  el.sheetPanel.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target);
+    },
+    { passive: true }
+  );
+  el.sheetPanel.addEventListener(
+    'touchmove',
+    (e) => {
+      if (dragging && e.touches.length === 1) onMove(e.touches[0].clientY, e);
+    },
+    { passive: false }
+  );
+  el.sheetPanel.addEventListener('touchend', onEnd, { passive: true });
+  el.sheetPanel.addEventListener('touchcancel', onEnd, { passive: true });
+
+  // Mouse pointer drag (Desktop & browser testing)
+  el.sheetDragZone.addEventListener('mousedown', (e) => {
+    onStart(e.clientY, e.target);
+    const moveHandler = (ev) => onMove(ev.clientY, ev);
+    const upHandler = () => {
+      onEnd();
+      window.removeEventListener('mousemove', moveHandler);
+      window.removeEventListener('mouseup', upHandler);
+    };
+    window.addEventListener('mousemove', moveHandler);
+    window.addEventListener('mouseup', upHandler);
+  });
+})();
+
 // ============================================================================
 // Render Functions
 // ============================================================================
 
 function renderAll() {
-  const themeDef = getThemeDef(store.theme);
-  if (el.filterStarIcon) el.filterStarIcon.innerHTML = themeDef.starSvg;
-
+  if (el.filterStarIcon) el.filterStarIcon.innerHTML = WP_ICONS.starSvg;
   el.setupOverlay.classList.toggle('hidden', !store.needsSetup());
   renderSyncStatus();
   renderBadges();
@@ -215,7 +326,7 @@ function renderSyncStatus() {
     el.syncLabel.textContent = 'Eşitleniyor…';
   } else if (store.syncState === 'error') {
     el.btnSync.classList.add('error');
-    el.syncLabel.textContent = 'Hata — Tekrar';
+    el.syncLabel.textContent = 'Hata';
   } else if (store.pendingOps.length > 0) {
     el.btnSync.classList.add('pending');
     el.syncLabel.textContent = `Bekliyor (${store.pendingOps.length})`;
@@ -274,6 +385,7 @@ function renderChatList() {
     return;
   }
 
+  // Zero profile pictures — clean full-width Classic WhatsApp rows
   el.chatList.innerHTML = cats
     .map((c) => {
       const isCandidate = c.status === 'candidate';
@@ -281,19 +393,16 @@ function renderChatList() {
       const isSelected = c.id === selectedCatId;
       return `
         <button type="button" class="chat-row ${hasUnread ? 'has-unread' : ''} ${isSelected ? 'selected' : ''}" data-cat-id="${esc(c.id)}" role="listitem">
-          <div class="avatar ${isCandidate ? 'candidate' : ''}">${esc(getInitials(c.name))}</div>
-          <div class="chat-row-body">
-            <div class="chat-row-top">
-              <span class="chat-row-name">${esc(c.name)}</span>
-              <span class="chat-row-time">${esc(formatRelTime(c.lastMessageAt || c.createdAt))}</span>
-            </div>
-            <div class="chat-row-bottom">
-              <span class="chat-row-preview">${esc(c.lastPreview || '')}</span>
-              <span class="chat-row-badges">
-                ${isCandidate ? '<span class="candidate-tag">Yeni</span>' : ''}
-                ${hasUnread ? `<span class="unread-pill">${c.unreadCount}</span>` : `<span class="liked-mini">${c.likedCount || 0}</span>`}
-              </span>
-            </div>
+          <div class="chat-row-top">
+            <span class="chat-row-name">${esc(c.name)}</span>
+            <span class="chat-row-time">${esc(formatRelTime(c.lastMessageAt || c.createdAt))}</span>
+          </div>
+          <div class="chat-row-bottom">
+            <span class="chat-row-preview">${esc(c.lastPreview || '')}</span>
+            <span class="chat-row-badges">
+              ${isCandidate ? '<span class="candidate-tag">Yeni</span>' : ''}
+              ${hasUnread ? `<span class="unread-pill">${c.unreadCount}</span>` : `<span class="liked-mini">${c.likedCount || 0}</span>`}
+            </span>
           </div>
         </button>
       `;
@@ -307,7 +416,6 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
 
   selectedCatId = catId;
   starFilterOnly = false;
-  el.app.classList.add('chat-open');
   el.chatEmptyDesktop.classList.add('hidden');
   el.chatActiveView.classList.remove('hidden');
 
@@ -317,19 +425,38 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
 
   renderChatList();
   renderChatHeader(cat);
-  el.chatMessages.innerHTML = '<div class="empty-state"><p>Yükleniyor…</p></div>';
 
+  // Trigger smooth GPU slide-in on next animation frame
+  requestAnimationFrame(() => {
+    el.app.classList.add('chat-open');
+  });
+
+  if (!store.chats.has(catId)) {
+    el.chatMessages.innerHTML = '<div class="empty-state"><p>Yükleniyor…</p></div>';
+  }
   await store.loadChat(catId);
   renderActiveChat({ scrollToNew: true, animateEntrance: true });
 }
 
 function closeCategoryChat({ fromPopState = false } = {}) {
+  el.app.classList.remove('chat-open');
+  const closingId = selectedCatId;
   selectedCatId = null;
   starFilterOnly = false;
-  el.app.classList.remove('chat-open');
-  el.chatActiveView.classList.add('hidden');
-  el.chatEmptyDesktop.classList.remove('hidden');
   renderChatList();
+
+  if (window.innerWidth >= 860) {
+    el.chatActiveView.classList.add('hidden');
+    el.chatEmptyDesktop.classList.remove('hidden');
+  } else {
+    // Wait until slide-out finishes before hiding content so close is silky smooth
+    setTimeout(() => {
+      if (!selectedCatId && closingId) {
+        el.chatActiveView.classList.add('hidden');
+        el.chatEmptyDesktop.classList.remove('hidden');
+      }
+    }, 400);
+  }
 
   if (!fromPopState && window.innerWidth < 860 && history.state?.nabeChat) {
     history.back();
@@ -337,10 +464,7 @@ function closeCategoryChat({ fromPopState = false } = {}) {
 }
 
 function renderChatHeader(cat) {
-  const themeDef = getThemeDef(store.theme);
   const isCandidate = cat.status === 'candidate';
-  el.chatHeaderAvatar.textContent = getInitials(cat.name);
-  el.chatHeaderAvatar.className = `avatar sm ${isCandidate ? 'candidate' : ''}`;
   el.chatHeaderTitle.textContent = cat.name;
 
   const parts = [];
@@ -350,7 +474,7 @@ function renderChatHeader(cat) {
   if ((cat.starredCount || 0) > 0) parts.push(`${cat.starredCount} yıldızlı`);
   el.chatHeaderSub.textContent = parts.join(' · ');
 
-  el.btnChatStarFilter.innerHTML = starFilterOnly ? themeDef.starSvg : themeDef.starOutlineSvg;
+  el.btnChatStarFilter.innerHTML = starFilterOnly ? WP_ICONS.starSvg : WP_ICONS.starOutlineSvg;
   el.btnChatStarFilter.classList.toggle('active', starFilterOnly);
   el.btnChatStarFilter.classList.toggle('hidden', (cat.starredCount || 0) === 0 && !starFilterOnly);
   el.btnChatExport.classList.toggle('hidden', (cat.likedCount || 0) === 0);
@@ -363,7 +487,6 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
     return;
   }
 
-  const themeDef = getThemeDef(store.theme);
   renderChatHeader(cat);
   const chat = store.chats.get(selectedCatId);
   if (!chat) return;
@@ -379,7 +502,7 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
   if (cat.status === 'candidate') {
     chunks.push(`
       <div class="candidate-banner">
-        Bu yeni bir kategori adayıdır. Aşağıdaki nabelerden en az birini beğendiğinizde kategori resmen oluşur; hepsini geçerseniz kategori hiç oluşturulmaz.
+        Yeni kategori adayı. En az bir nabeyi beğendiğinizde kategori resmen oluşur; hepsini geçerseniz hiç oluşturulmaz.
       </div>
     `);
   }
@@ -390,14 +513,15 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
 
   for (const m of liked) {
     const isPromoted = justPromotedMsgId === m.id;
-    const st = animateEntrance ? Math.min(staggerIdx++, 8) : 0;
+    const st = animateEntrance ? Math.min(staggerIdx++, 7) : 0;
     chunks.push(`
       <article class="msg-wrap liked ${isPromoted ? 'just-promoted' : ''}" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
         <div class="msg-bubble" data-liked-bubble="${esc(m.id)}">
           <div class="msg-text">${esc(m.text)}</div>
           <div class="msg-meta">
-            ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${themeDef.starSvg}</span>` : ''}
+            ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${WP_ICONS.starSvg}</span>` : ''}
             <span>${esc(formatMsgTime(m.reviewedAt || m.createdAt))}</span>
+            <span class="msg-ticks" aria-hidden="true">${WP_ICONS.doubleCheckSvg}</span>
             <button type="button" class="msg-more-btn" data-msg-menu="${esc(m.id)}" aria-label="Nabe seçenekleri">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
             </button>
@@ -408,21 +532,21 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
   }
 
   if (unread.length > 0 && !starFilterOnly) {
-    chunks.push(`<div class="unread-divider" id="unread-divider">Yeni Gelenler · ${unread.length}</div>`);
+    chunks.push(`<div class="unread-divider" id="unread-divider">${unread.length} okunmamış nabe</div>`);
 
     for (const m of unread) {
-      const st = animateEntrance ? Math.min(staggerIdx++, 8) : 0;
+      const st = animateEntrance ? Math.min(staggerIdx++, 7) : 0;
       chunks.push(`
         <article class="msg-wrap unread" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
           <div class="msg-bubble">
             <div class="msg-text">${esc(m.text)}</div>
             <div class="msg-action-footer">
               <button type="button" class="symbol-btn pass-symbol" data-action="pass" data-msg-id="${esc(m.id)}" aria-label="Geç">
-                ${themeDef.passSvg}
+                ${WP_ICONS.passSvg}
               </button>
               <span class="msg-time-inline">${esc(formatMsgTime(m.createdAt))}</span>
               <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
-                ${themeDef.likeSvg}
+                ${WP_ICONS.likeSvg}
               </button>
             </div>
           </div>
@@ -483,7 +607,7 @@ function renderHistoryList() {
         <div class="history-footer">
           <div class="history-meta">
             <span class="history-cat">${esc(item.originalCategoryName || 'Kategori yok')}</span>
-            <span class="history-date">${esc(formatMsgTime(item.dismissedAt))}</span>
+            <span class="history-date">${esc(formatDateTime(item.dismissedAt))}</span>
           </div>
           <button type="button" class="rescue-btn" data-rescue-month="${esc(item._month)}" data-rescue-id="${esc(item.id)}">Kurtar</button>
         </div>
@@ -504,7 +628,7 @@ function renderRequestList() {
     el.requestList.innerHTML = `
       <div class="empty-state">
         <h3>Henüz üretim isteği yok</h3>
-        <p>Bir ayet, hadis, söz veya konu ekleyip kuyruğa gönderdiğinizde Antigravity sıradaki çalışmasında nabeleri otomatik üretir.</p>
+        <p>Bir ayet, hadis, söz veya konu ekleyip kuyruğa gönderdiğinizde /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
       </div>
     `;
     return;
@@ -531,124 +655,20 @@ function renderRequestList() {
 }
 
 // ============================================================================
-// Appearance Studio Sheet (6 Themes + 9 Fonts + 3 Font Sizes + Live 3D Preview)
-// ============================================================================
-
-function openAppearanceSheet() {
-  const renderStudioHtml = () => {
-    const curTheme = getThemeDef(store.theme);
-    return `
-      <h3 class="sheet-title">Tema ve Yazı Tipi</h3>
-
-      <div class="live-preview-box">
-        <div class="live-preview-text">Gece yarısı içime düşen o ince çatlak<br>sözden önce sükûtu öğretti bana.</div>
-        <div class="msg-action-footer">
-          <span class="symbol-btn pass-symbol" aria-hidden="true">${curTheme.passSvg}</span>
-          <span class="msg-time-inline">${esc(curTheme.name)}</span>
-          <span class="symbol-btn like-symbol" aria-hidden="true">${curTheme.likeSvg}</span>
-        </div>
-      </div>
-
-      <div class="settings-group" style="padding-top:4px;">
-        <span class="settings-label">Temalar</span>
-        <div class="theme-grid">
-          ${THEMES.map(
-            (t) => `
-            <button type="button" class="theme-card ${store.theme === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
-              <div class="theme-card-top">
-                <span class="theme-swatches">
-                  ${t.swatches.map((hex) => `<span class="swatch-dot" style="background:${hex}"></span>`).join('')}
-                </span>
-                <span class="theme-mini-icon">${t.likeSvg}</span>
-              </div>
-              <span class="theme-card-name">${esc(t.name)}</span>
-              <span class="theme-card-sub">${esc(t.subtitle)}</span>
-            </button>
-          `
-          ).join('')}
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <span class="settings-label">Yazı Boyutu</span>
-        <div class="segmented">
-          ${FONT_SIZES.map(
-            (s) => `<button type="button" class="seg-btn ${store.fontSize === s.id ? 'active' : ''}" data-pick-size="${s.id}">${esc(s.label)}</button>`
-          ).join('')}
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <span class="settings-label">Yazı Tipi (${FONTS.length} Seçenek)</span>
-        <div class="font-list">
-          ${FONTS.map(
-            (f) => `
-            <button type="button" class="font-row ${store.font === f.id ? 'active' : ''}" data-pick-font="${f.id}">
-              <span class="font-sample" style="font-family:${f.family};font-weight:${f.weight};">${esc(f.name)}</span>
-              <span class="font-meta-tag">${esc(f.tag)}</span>
-            </button>
-          `
-          ).join('')}
-        </div>
-      </div>
-    `;
-  };
-
-  const bindStudioEvents = () => {
-    el.sheetContent.querySelectorAll('[data-pick-theme]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const prevScroll = el.sheetPanel.scrollTop;
-        store.setTheme(b.dataset.pickTheme);
-        el.sheetContent.innerHTML = renderStudioHtml();
-        bindStudioEvents();
-        el.sheetPanel.scrollTop = prevScroll;
-      });
-    });
-
-    el.sheetContent.querySelectorAll('[data-pick-size]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const prevScroll = el.sheetPanel.scrollTop;
-        store.setFontSize(b.dataset.pickSize);
-        el.sheetContent.innerHTML = renderStudioHtml();
-        bindStudioEvents();
-        el.sheetPanel.scrollTop = prevScroll;
-      });
-    });
-
-    el.sheetContent.querySelectorAll('[data-pick-font]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const fontScroll = el.sheetContent.querySelector('.font-list')?.scrollTop || 0;
-        const panelScroll = el.sheetPanel.scrollTop;
-        store.setFont(b.dataset.pickFont);
-        el.sheetContent.innerHTML = renderStudioHtml();
-        bindStudioEvents();
-        el.sheetPanel.scrollTop = panelScroll;
-        const fl = el.sheetContent.querySelector('.font-list');
-        if (fl) fl.scrollTop = fontScroll;
-      });
-    });
-  };
-
-  openSheet(renderStudioHtml());
-  bindStudioEvents();
-}
-
-// ============================================================================
-// Sheets: Liked Nabe Actions, Move Category, Rename, Export, New Request, Settings
+// Sheets (All Support Smooth Swipe-Down-To-Close)
 // ============================================================================
 
 function openLikedMessageSheet(catId, msgId) {
   const chat = store.chats.get(catId);
   const msg = chat?.messages?.find((m) => m.id === msgId);
   if (!msg) return;
-  const themeDef = getThemeDef(store.theme);
 
   openSheet(`
     <h3 class="sheet-title">Nabe Yönetimi</h3>
     <p class="sheet-subtitle">${esc(msg.text.slice(0, 120))}${msg.text.length > 120 ? '…' : ''}</p>
     <div class="sheet-action-list">
       <button type="button" class="sheet-action-btn star" id="act-star">
-        ${msg.starred ? themeDef.starSvg : themeDef.starOutlineSvg}
+        ${msg.starred ? WP_ICONS.starSvg : WP_ICONS.starOutlineSvg}
         <span>${msg.starred ? 'Yıldızı Kaldır' : 'Yıldızla'}</span>
       </button>
       <button type="button" class="sheet-action-btn" id="act-copy">
@@ -828,7 +848,6 @@ function openRenameCategorySheet(catId) {
 
 function openExportOrDownload(catId) {
   const cat = store.getCategory(catId);
-  const themeDef = getThemeDef(store.theme);
   if (!cat || (cat.likedCount || 0) === 0) {
     showToast('İndirilecek beğenilen nabe yok');
     return;
@@ -850,7 +869,7 @@ function openExportOrDownload(catId) {
         <span>Tüm Beğenilenler (${cat.likedCount})</span>
       </button>
       <button type="button" class="sheet-action-btn star" id="exp-star">
-        ${themeDef.starSvg}
+        ${WP_ICONS.starSvg}
         <span>Sadece Yıldızlılar (${cat.starredCount})</span>
       </button>
     </div>
@@ -889,10 +908,6 @@ function openChatOverflowSheet(catId) {
             </button>`
           : ''
       }
-      <button type="button" class="sheet-action-btn" id="chat-act-appearance">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/></svg>
-        <span>Tema & Yazı Tipi Değiştir</span>
-      </button>
       <button type="button" class="sheet-action-btn" id="chat-act-refresh">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         <span>Bu Sohbeti Yenile</span>
@@ -902,7 +917,6 @@ function openChatOverflowSheet(catId) {
 
   document.getElementById('chat-act-rename').addEventListener('click', () => openRenameCategorySheet(catId));
   document.getElementById('chat-act-export')?.addEventListener('click', () => openExportOrDownload(catId));
-  document.getElementById('chat-act-appearance').addEventListener('click', openAppearanceSheet);
   document.getElementById('chat-act-refresh').addEventListener('click', async () => {
     closeSheet();
     await store.loadChat(catId, { forceRemote: true });
@@ -917,7 +931,7 @@ function openNewRequestSheet() {
 
   openSheet(`
     <h3 class="sheet-title">Yeni Nabe İsteği</h3>
-    <p class="sheet-subtitle">İsteğiniz Antigravity kuyruğuna eklenir; zamanlanmış görevde veya /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
+    <p class="sheet-subtitle">İsteğiniz kuyruğa eklenir; /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
     <form id="req-form" class="form-stack">
       <label class="field-label">
         <span>Girdi (Ayet, hadis, söz veya konu)</span>
@@ -985,7 +999,7 @@ function openNewRequestSheet() {
     try {
       await store.addQueueRequest({ seed, count, prompt });
       closeSheet();
-      showToast('İstek Antigravity kuyruğuna gönderildi');
+      showToast('İstek kuyruğa gönderildi');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -994,16 +1008,39 @@ function openNewRequestSheet() {
 }
 
 function openSettingsSheet() {
-  const curTheme = getThemeDef(store.theme);
-  openSheet(`
+  const buildSettingsHtml = () => `
     <h3 class="sheet-title">Ayarlar</h3>
 
-    <div class="settings-group">
+    <div class="settings-group" style="padding-top:2px;">
       <span class="settings-label">Görünüm</span>
-      <button type="button" id="btn-settings-appearance" class="sheet-action-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/></svg>
-        <span>Tema & Yazı Tipi — <strong>${esc(curTheme.name)}</strong></span>
-      </button>
+      <div class="segmented">
+        ${THEMES.map(
+          (t) => `<button type="button" class="seg-btn ${store.theme === t.id ? 'active' : ''}" data-set-theme="${t.id}">${esc(t.name)}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">Yazı Boyutu</span>
+      <div class="segmented three">
+        ${FONT_SIZES.map(
+          (s) => `<button type="button" class="seg-btn ${store.fontSize === s.id ? 'active' : ''}" data-set-size="${s.id}">${esc(s.label)}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <span class="settings-label">Yazı Tipi</span>
+      <div class="font-list">
+        ${FONTS.map(
+          (f) => `
+          <button type="button" class="font-row ${store.font === f.id ? 'active' : ''}" data-set-font="${f.id}">
+            <span class="font-sample" style="font-family:${f.family};font-weight:${f.weight};">${esc(f.name)}</span>
+            <span class="font-meta-tag">${esc(f.tag)}</span>
+          </button>
+        `
+        ).join('')}
+      </div>
     </div>
 
     <div class="settings-group">
@@ -1035,47 +1072,84 @@ function openSettingsSheet() {
         <span>GitHub Token'ı Değiştir / Çıkış</span>
       </button>
     </div>
-  `);
+  `;
 
-  document.getElementById('btn-settings-appearance').addEventListener('click', openAppearanceSheet);
+  const bindSettingsEvents = () => {
+    const refreshInPlace = () => {
+      const sc = el.sheetContent.scrollTop;
+      const flSc = el.sheetContent.querySelector('.font-list')?.scrollTop || 0;
+      el.sheetContent.innerHTML = buildSettingsHtml();
+      bindSettingsEvents();
+      el.sheetContent.scrollTop = sc;
+      const fl = el.sheetContent.querySelector('.font-list');
+      if (fl) fl.scrollTop = flSc;
+    };
 
-  document.getElementById('btn-save-defaults').addEventListener('click', async () => {
-    const p = document.getElementById('set-def-prompt').value;
-    const c = document.getElementById('set-def-count').value;
-    await store.updateQueueDefaults({ defaultPrompt: p, defaultCount: c });
-    closeSheet();
-    showToast('Varsayılanlar güncellendi');
-  });
+    el.sheetContent.querySelectorAll('[data-set-theme]').forEach((b) => {
+      b.addEventListener('click', () => {
+        store.setTheme(b.dataset.setTheme);
+        refreshInPlace();
+      });
+    });
 
-  document.getElementById('btn-set-sync').addEventListener('click', async () => {
-    closeSheet();
-    await store.refreshFromRemote();
-    showToast('Veriler güncellendi');
-  });
+    el.sheetContent.querySelectorAll('[data-set-size]').forEach((b) => {
+      b.addEventListener('click', () => {
+        store.setFontSize(b.dataset.setSize);
+        refreshInPlace();
+      });
+    });
 
-  document.getElementById('btn-set-backup').addEventListener('click', async () => {
-    closeSheet();
-    await store.exportFullBackupJson();
-    showToast('Tam yedek indirildi');
-  });
+    el.sheetContent.querySelectorAll('[data-set-font]').forEach((b) => {
+      b.addEventListener('click', () => {
+        store.setFont(b.dataset.setFont);
+        refreshInPlace();
+      });
+    });
 
-  document.getElementById('btn-change-token').addEventListener('click', () => {
-    closeSheet();
-    store.disconnectToken();
-  });
+    document.getElementById('btn-save-defaults').addEventListener('click', async () => {
+      const p = document.getElementById('set-def-prompt').value;
+      const c = document.getElementById('set-def-count').value;
+      await store.updateQueueDefaults({ defaultPrompt: p, defaultCount: c });
+      closeSheet();
+      showToast('Varsayılanlar güncellendi');
+    });
+
+    document.getElementById('btn-set-sync').addEventListener('click', async () => {
+      closeSheet();
+      await store.refreshFromRemote();
+      showToast('Veriler güncellendi');
+    });
+
+    document.getElementById('btn-set-backup').addEventListener('click', async () => {
+      closeSheet();
+      await store.exportFullBackupJson();
+      showToast('Tam yedek indirildi');
+    });
+
+    document.getElementById('btn-change-token').addEventListener('click', () => {
+      closeSheet();
+      store.disconnectToken();
+    });
+  };
+
+  openSheet(buildSettingsHtml());
+  bindSettingsEvents();
 }
 
 // ============================================================================
 // Event Wiring
 // ============================================================================
 
-el.navItems.forEach((btn) => {
+el.wpTabs.forEach((btn) => {
   btn.addEventListener('click', async () => {
     const tab = btn.dataset.tab;
     if (tab === activeTab) return;
     activeTab = tab;
 
-    el.navItems.forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
+    const idx = TAB_ORDER.indexOf(tab);
+    el.wpTabIndicator.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+
+    el.wpTabs.forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
     el.tabChats.classList.toggle('active', tab === 'chats');
     el.tabHistory.classList.toggle('active', tab === 'history');
     el.tabRequests.classList.toggle('active', tab === 'requests');
@@ -1139,7 +1213,6 @@ el.btnSync.addEventListener('click', async () => {
   renderAll();
 });
 
-el.btnOpenAppearance.addEventListener('click', openAppearanceSheet);
 el.btnOpenSettings.addEventListener('click', openSettingsSheet);
 
 el.chatList.addEventListener('click', (e) => {
@@ -1163,7 +1236,7 @@ el.btnChatMenu.addEventListener('click', () => {
   if (selectedCatId) openChatOverflowSheet(selectedCatId);
 });
 
-// Inline Left-Pass & Right-Like Symbol Controls with Spring Animations
+// Inline Left-Cross & Right-Thumbs-Up Controls with Smooth Fluid Motion
 el.chatMessages.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('[data-action="like"]');
   if (likeBtn && selectedCatId) {
@@ -1178,7 +1251,7 @@ el.chatMessages.addEventListener('click', async (e) => {
       if (res?.promotedCandidate) {
         showToast('Yeni kategori oluşturuldu ve nabe eklendi');
       }
-    }, 170);
+    }, 240);
     return;
   }
 
@@ -1198,7 +1271,7 @@ el.chatMessages.addEventListener('click', async (e) => {
       } else {
         showToast('Geçmişe taşındı', res?.undo || null);
       }
-    }, 190);
+    }, 300);
     return;
   }
 
