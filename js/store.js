@@ -941,6 +941,14 @@ export class NabeStore {
   }
 
   triggerDownload(content, filename, mime) {
+    if (typeof window.NabeAndroid?.saveTextFile === 'function') {
+      try {
+        window.NabeAndroid.saveTextFile(filename, content, mime);
+        return;
+      } catch {
+        // Fallback to browser blob download
+      }
+    }
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

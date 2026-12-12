@@ -3,7 +3,7 @@
  * Full-screen Back-button Settings • Official Dark Wallpaper • Neutral -> Green Like Button
  */
 
-import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=14';
+import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=15';
 import { WP_ICONS } from './themes.js?v=8';
 
 const store = new NabeStore();
@@ -175,9 +175,35 @@ window.addEventListener('appinstalled', () => {
 });
 
 function renderSettingsBody(savedNotice = false) {
+  const isNative = Boolean(window.NabeAndroid?.isNativeApp?.());
+  const hasWidget = isNative ? Boolean(window.NabeAndroid?.hasBadgeWidget?.()) : false;
+  const canPin = isNative ? Boolean(window.NabeAndroid?.canPinBadgeIcon?.()) : false;
+  const showInstallBlock = !isNative && Boolean(deferredInstallPrompt);
+
   el.settingsBody.innerHTML = `
     ${
-      deferredInstallPrompt
+      isNative
+        ? `<div class="settings-group" style="padding-top:6px;">
+            <span class="settings-label">Ana Ekran Simge Rozeti</span>
+            <p class="muted-text" style="margin:0;">
+              ${
+                hasWidget
+                  ? 'Rozetli Nabe simgesi ana ekranda aktif. Bildirim göndermeden sadece simgede okunmamış sayısını gösterir.'
+                  : 'Bildirim göndermeden sadece ana ekran simgesinde okunmamış sayısını görmek için rozetli Nabe simgesini ana ekrana ekleyin.'
+              }
+            </p>
+            ${
+              !hasWidget && canPin
+                ? '<button type="button" id="btn-pin-badge-icon" class="primary-btn full">Ana Ekrana Rozetli Simge Ekle</button>'
+                : ''
+            }
+            <button type="button" id="btn-native-battery" class="secondary-btn full">Arka Plan / Pil Ayarları</button>
+          </div>`
+        : ''
+    }
+
+    ${
+      showInstallBlock
         ? `<div class="settings-group" style="padding-top:6px;">
             <span class="settings-label">Uygulama Kurulumu</span>
             <button type="button" id="btn-install-pwa" class="primary-btn full">Uygulamayı Yükle</button>
@@ -185,7 +211,7 @@ function renderSettingsBody(savedNotice = false) {
         : ''
     }
 
-    <div class="settings-group" style="${deferredInstallPrompt ? '' : 'padding-top:6px;'}">
+    <div class="settings-group" style="${isNative || showInstallBlock ? '' : 'padding-top:6px;'}">
       <span class="settings-label">Varsayılan Üretim Ayarları</span>
       <label class="field-label">
         <span>Varsayılan Prompt</span>
@@ -216,6 +242,17 @@ function renderSettingsBody(savedNotice = false) {
       </button>
     </div>
   `;
+
+  document.getElementById('btn-pin-badge-icon')?.addEventListener('click', () => {
+    window.NabeAndroid?.pinBadgeIcon?.();
+    setTimeout(() => {
+      if (settingsOpen) renderSettingsBody(false);
+    }, 1200);
+  });
+
+  document.getElementById('btn-native-battery')?.addEventListener('click', () => {
+    window.NabeAndroid?.openBatterySettings?.();
+  });
 
   document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
     if (!deferredInstallPrompt) return;
@@ -285,6 +322,11 @@ function renderAll() {
 
 function updateAppIconBadge(unread) {
   if (store.isDemo) return;
+  try {
+    window.NabeAndroid?.updateUnreadCount?.(unread, '');
+  } catch {
+    // Ignore bridge errors
+  }
   try {
     if (unread > 0) {
       if (typeof navigator.setAppBadge === 'function') {
@@ -1244,13 +1286,21 @@ el.btnClearSearch.addEventListener('click', () => {
 });
 
 let lastAutoSyncAt = Date.now();
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || store.isDemo || !store.token) return;
+async function autoSyncOnResume() {
+  if (settingsOpen) renderSettingsBody(false);
+  if (store.isDemo || !store.token) return;
   const now = Date.now();
   if (now - lastAutoSyncAt < 20000) return;
   lastAutoSyncAt = now;
   await store.refreshFromRemote();
   if (selectedCatId) await store.loadChat(selectedCatId, { forceRemote: true });
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') autoSyncOnResume();
+});
+window.addEventListener('nabe-native-resume', () => {
+  autoSyncOnResume();
 });
 
 el.btnOpenSettings.addEventListener('click', () => openSettingsScreen());
@@ -1367,6 +1417,30 @@ el.setupForm.addEventListener('submit', async (e) => {
     el.btnSetupConnect.textContent = 'Bağlan ve Başlat';
   }
 });
+
+window.__nabeHandleBack = () => {
+  if (!el.sheetBackdrop.classList.contains('hidden')) {
+    closeSheet();
+    return true;
+  }
+  if (inputReaderOpen) {
+    closeInputReader();
+    return true;
+  }
+  if (requestOpen) {
+    closeNewRequestScreen();
+    return true;
+  }
+  if (settingsOpen) {
+    closeSettingsScreen();
+    return true;
+  }
+  if (selectedCatId) {
+    closeCategoryChat();
+    return true;
+  }
+  return false;
+};
 
 window.addEventListener('popstate', () => {
   if (!el.sheetBackdrop.classList.contains('hidden')) {

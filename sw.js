@@ -1,20 +1,20 @@
-const CACHE_NAME = 'nabe-sistemi-shell-v19';
+const CACHE_NAME = 'nabe-sistemi-shell-v20';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './manifest.json?v=15',
+  './manifest.json?v=16',
   './css/styles.css?v=19',
   './icons/wp-wallpaper-dark.png?v=8',
   './js/themes.js?v=8',
   './js/db.js',
   './js/github.js',
-  './js/store.js?v=14',
+  './js/store.js?v=15',
   './js/demo.js?v=14',
-  './js/app.js?v=19',
-  './icons/icon-192.png?v=13',
-  './icons/icon-512.png?v=13',
-  './icons/icon-maskable-192.png?v=13',
-  './icons/icon-maskable-512.png?v=13'
+  './js/app.js?v=20',
+  './icons/icon-192.png?v=14',
+  './icons/icon-512.png?v=14',
+  './icons/icon-maskable-192.png?v=14',
+  './icons/icon-maskable-512.png?v=14'
 ];
 
 self.addEventListener('install', (event) => {
