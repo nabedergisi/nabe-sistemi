@@ -150,9 +150,31 @@ el.sheetBackdrop.addEventListener('click', (e) => {
 // Full-Screen Settings Page (Closed ONLY via Back Button, Zero Swipe-Down)
 // ============================================================================
 
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (settingsOpen) renderSettingsBody(false);
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (settingsOpen) renderSettingsBody(false);
+});
+
 function renderSettingsBody(savedNotice = false) {
   el.settingsBody.innerHTML = `
-    <div class="settings-group" style="padding-top:6px;">
+    ${
+      deferredInstallPrompt
+        ? `<div class="settings-group" style="padding-top:6px;">
+            <span class="settings-label">Uygulama Kurulumu</span>
+            <button type="button" id="btn-install-pwa" class="primary-btn full">Uygulamayı Yükle</button>
+          </div>`
+        : ''
+    }
+
+    <div class="settings-group" style="${deferredInstallPrompt ? '' : 'padding-top:6px;'}">
       <span class="settings-label">Varsayılan Üretim Ayarları</span>
       <label class="field-label">
         <span>Varsayılan Prompt</span>
@@ -183,6 +205,14 @@ function renderSettingsBody(savedNotice = false) {
       </button>
     </div>
   `;
+
+  document.getElementById('btn-install-pwa')?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    renderSettingsBody(false);
+  });
 
   document.getElementById('btn-save-defaults').addEventListener('click', async () => {
     const p = document.getElementById('set-def-prompt').value;
@@ -1098,8 +1128,8 @@ window.addEventListener('keydown', (e) => {
 store.subscribe(renderAll);
 store.init();
 
-if ('serviceWorker' in navigator && !store.isDemo) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   });
 }
