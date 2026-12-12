@@ -5,12 +5,8 @@
 import { idbGet, idbSet, idbDelete } from './db.js';
 import { GitHubClient, DEFAULT_OWNER, DEFAULT_REPO } from './github.js';
 import { createDemoSnapshot } from './demo.js';
-import { getThemeDef, getFontDef, getFontSizeDef } from './themes.js';
 
 const TOKEN_KEY = 'nabe_gh_token_v1';
-const THEME_KEY = 'nabe_theme_v4';
-const FONT_KEY = 'nabe_font_v2';
-const FONT_SIZE_KEY = 'nabe_font_size_v1';
 const CALM_HUES = [152, 168, 185, 205, 32, 22, 44, 138, 195, 14, 120, 175];
 
 export const DEFAULT_PROMPT =
@@ -68,15 +64,12 @@ export class NabeStore {
   constructor() {
     this.isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
     this.token = localStorage.getItem(TOKEN_KEY) || '';
-    this.theme = localStorage.getItem(THEME_KEY) || 'wp-dark';
-    this.font = localStorage.getItem(FONT_KEY) || 'system';
-    this.fontSize = localStorage.getItem(FONT_SIZE_KEY) || 'md';
     this.gh = new GitHubClient({ token: this.token, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
 
     this.categories = [];
-    this.chats = new Map(); // catId -> { id, name, messages: [] }
-    this.historyIndex = []; // ['2026-12', ...]
-    this.historyMonths = new Map(); // '2026-12' -> { month, items: [] }
+    this.chats = new Map();
+    this.historyIndex = [];
+    this.historyMonths = new Map();
     this.loadedHistoryMonths = 0;
 
     this.queue = {
@@ -88,7 +81,7 @@ export class NabeStore {
 
     this.pendingOps = [];
     this.syncing = false;
-    this.syncState = 'idle'; // idle | syncing | pending | offline | error
+    this.syncState = 'idle';
     this.syncError = '';
 
     this.listeners = new Set();
@@ -117,41 +110,6 @@ export class NabeStore {
     return !this.isDemo && !this.token;
   }
 
-  applyAppearance() {
-    const t = getThemeDef(this.theme);
-    const f = getFontDef(this.font);
-    const sz = getFontSizeDef(this.fontSize);
-
-    document.documentElement.setAttribute('data-theme', t.id);
-    document.documentElement.style.setProperty('--font-poetic', f.family);
-    document.documentElement.style.setProperty('--font-poetic-weight', String(f.weight));
-    document.documentElement.style.setProperty('--font-poetic-size', `${(sz.px * f.sizeBoost).toFixed(1)}px`);
-
-    const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', t.metaColor);
-  }
-
-  setTheme(themeId) {
-    this.theme = getThemeDef(themeId).id;
-    localStorage.setItem(THEME_KEY, this.theme);
-    this.applyAppearance();
-    this.emit();
-  }
-
-  setFont(fontId) {
-    this.font = getFontDef(fontId).id;
-    localStorage.setItem(FONT_KEY, this.font);
-    this.applyAppearance();
-    this.emit();
-  }
-
-  setFontSize(sizeId) {
-    this.fontSize = getFontSizeDef(sizeId).id;
-    localStorage.setItem(FONT_SIZE_KEY, this.fontSize);
-    this.applyAppearance();
-    this.emit();
-  }
-
   async connectToken(token) {
     const clean = (token || '').trim();
     const testClient = new GitHubClient({ token: clean, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
@@ -171,7 +129,6 @@ export class NabeStore {
   }
 
   async init() {
-    this.applyAppearance();
 
     if (this.isDemo) {
       const snap = createDemoSnapshot();

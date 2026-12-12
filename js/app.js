@@ -1,11 +1,10 @@
 /**
- * Nabe Sistemi — Authentic Android WhatsApp UI Controller
- * Instant chat open/close • Zero profile pictures • Zero Nabe timestamps
- * Zero Undo toast • Minimal "Yeni kategori adayı" pill • Swipe-down sheets
+ * Nabe Sistemi — Authentic Android WhatsApp Dark UI Controller
+ * Full-screen Back-button Settings • Official Dark Wallpaper • Neutral -> Green Like Button
  */
 
 import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js';
-import { WP_ICONS, THEMES, FONTS, FONT_SIZES } from './themes.js';
+import { WP_ICONS } from './themes.js';
 
 const store = new NabeStore();
 
@@ -14,6 +13,7 @@ let activeTab = 'chats';
 let activeFilter = 'all';
 let searchQuery = '';
 let selectedCatId = null;
+let settingsOpen = false;
 let starFilterOnly = false;
 let longPressTimer = null;
 let sheetCloseTimer = null;
@@ -55,6 +55,10 @@ const el = {
   btnChatExport: document.getElementById('btn-chat-export'),
   btnChatMenu: document.getElementById('btn-chat-menu'),
   chatMessages: document.getElementById('chat-messages'),
+
+  settingsScreen: document.getElementById('settings-screen'),
+  btnSettingsBack: document.getElementById('btn-settings-back'),
+  settingsBody: document.getElementById('settings-body'),
 
   setupOverlay: document.getElementById('setup-overlay'),
   setupForm: document.getElementById('setup-form'),
@@ -98,7 +102,7 @@ function formatListDate(iso) {
 }
 
 // ============================================================================
-// Swipe-Down-To-Close Bottom Sheet
+// Bottom Sheet (for Nabe Actions, Move, Rename, New Request — NOT Settings)
 // ============================================================================
 
 function openSheet(html) {
@@ -130,103 +134,93 @@ function closeSheet() {
   sheetCloseTimer = setTimeout(() => {
     el.sheetBackdrop.classList.add('hidden');
     el.sheetContent.innerHTML = '';
-  }, 300);
+  }, 260);
 }
 
 el.sheetBackdrop.addEventListener('click', (e) => {
   if (e.target === el.sheetBackdrop) closeSheet();
 });
 
-// Finger-tracking swipe-down-to-close gesture for Ayarlar & all bottom sheets
-(function bindSheetSwipeDown() {
-  let dragging = false;
-  let startY = 0;
-  let startTime = 0;
-  let currentDy = 0;
-  let allowFromContent = false;
+// ============================================================================
+// Full-Screen Settings Page (Closed ONLY via Back Button, Zero Swipe-Down)
+// ============================================================================
 
-  const canStart = (target) => {
-    if (el.sheetDragZone.contains(target)) return true;
-    if (target.closest('input, textarea, select')) return false;
-    return el.sheetContent.scrollTop <= 1;
-  };
+function renderSettingsBody(savedNotice = false) {
+  el.settingsBody.innerHTML = `
+    <div class="settings-group" style="padding-top:6px;">
+      <span class="settings-label">Varsayılan Üretim Ayarları</span>
+      <label class="field-label">
+        <span>Varsayılan Prompt</span>
+        <textarea id="set-def-prompt" class="text-area sm">${esc(store.queue.defaultPrompt || DEFAULT_PROMPT)}</textarea>
+      </label>
+      <label class="field-label">
+        <span>Varsayılan Adet</span>
+        <input type="number" id="set-def-count" class="text-input" min="1" max="100" value="${Number(store.queue.defaultCount || DEFAULT_COUNT)}">
+      </label>
+      <button type="button" id="btn-save-defaults" class="primary-btn full">Varsayılanları Kaydet</button>
+      ${savedNotice ? '<div class="saved-note">Kaydedildi.</div>' : ''}
+    </div>
 
-  const onStart = (clientY, target) => {
-    if (!el.sheetBackdrop.classList.contains('open')) return;
-    if (!canStart(target)) return;
-    allowFromContent = !el.sheetDragZone.contains(target);
-    dragging = true;
-    startY = clientY;
-    startTime = performance.now();
-    currentDy = 0;
-  };
+    <div class="settings-group">
+      <span class="settings-label">Veri & Yedekleme</span>
+      <div class="btn-row">
+        <button type="button" id="btn-set-sync" class="secondary-btn">Şimdi Yenile</button>
+        <button type="button" id="btn-set-backup" class="secondary-btn">JSON Yedekle</button>
+      </div>
+      ${store.syncError ? `<div class="form-error">${esc(store.syncError)}</div>` : ''}
+    </div>
 
-  const onMove = (clientY, evt) => {
-    if (!dragging) return;
-    const dy = clientY - startY;
-    if (allowFromContent && dy < 0 && currentDy === 0) {
-      dragging = false;
-      return;
-    }
-    if (dy <= 0) {
-      currentDy = 0;
-      el.sheetPanel.style.transform = 'translate3d(0, 0, 0)';
-      el.sheetBackdrop.style.opacity = '1';
-      return;
-    }
-    if (evt && evt.cancelable) evt.preventDefault();
-    if (!el.sheetPanel.classList.contains('dragging')) {
-      el.sheetPanel.classList.add('dragging');
-    }
-    currentDy = dy;
-    el.sheetPanel.style.transform = `translate3d(0, ${dy}px, 0)`;
-    el.sheetBackdrop.style.opacity = String(Math.max(0.15, 1 - dy / 340));
-  };
+    <div class="settings-group">
+      <span class="settings-label">GitHub Bağlantısı</span>
+      <p class="muted-text" style="margin:0;">Depo: <strong>nabedergisi/nabe-sistemi-data</strong></p>
+      <button type="button" id="btn-change-token" class="sheet-action-btn danger">
+        <span>GitHub Token'ı Değiştir / Çıkış</span>
+      </button>
+    </div>
+  `;
 
-  const onEnd = () => {
-    if (!dragging) return;
-    dragging = false;
-    el.sheetPanel.classList.remove('dragging');
-    const elapsed = Math.max(1, performance.now() - startTime);
-    const velocity = currentDy / elapsed;
-    if (currentDy > 80 || (currentDy > 28 && velocity > 0.42)) {
-      closeSheet();
-    } else {
-      el.sheetPanel.style.transform = '';
-      el.sheetBackdrop.style.opacity = '';
-    }
-    currentDy = 0;
-  };
-
-  el.sheetPanel.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target);
-    },
-    { passive: true }
-  );
-  el.sheetPanel.addEventListener(
-    'touchmove',
-    (e) => {
-      if (dragging && e.touches.length === 1) onMove(e.touches[0].clientY, e);
-    },
-    { passive: false }
-  );
-  el.sheetPanel.addEventListener('touchend', onEnd, { passive: true });
-  el.sheetPanel.addEventListener('touchcancel', onEnd, { passive: true });
-
-  el.sheetDragZone.addEventListener('mousedown', (e) => {
-    onStart(e.clientY, e.target);
-    const moveHandler = (ev) => onMove(ev.clientY, ev);
-    const upHandler = () => {
-      onEnd();
-      window.removeEventListener('mousemove', moveHandler);
-      window.removeEventListener('mouseup', upHandler);
-    };
-    window.addEventListener('mousemove', moveHandler);
-    window.addEventListener('mouseup', upHandler);
+  document.getElementById('btn-save-defaults').addEventListener('click', async () => {
+    const p = document.getElementById('set-def-prompt').value;
+    const c = document.getElementById('set-def-count').value;
+    await store.updateQueueDefaults({ defaultPrompt: p, defaultCount: c });
+    renderSettingsBody(true);
   });
-})();
+
+  document.getElementById('btn-set-sync').addEventListener('click', async () => {
+    await store.refreshFromRemote();
+    renderSettingsBody(false);
+  });
+
+  document.getElementById('btn-set-backup').addEventListener('click', async () => {
+    await store.exportFullBackupJson();
+  });
+
+  document.getElementById('btn-change-token').addEventListener('click', () => {
+    closeSettingsScreen();
+    store.disconnectToken();
+  });
+}
+
+function openSettingsScreen({ pushHistory = true } = {}) {
+  settingsOpen = true;
+  renderSettingsBody(false);
+  el.settingsBody.scrollTop = 0;
+  el.settingsScreen.classList.remove('hidden');
+  if (pushHistory) {
+    history.pushState({ nabeSettings: true }, '');
+  }
+}
+
+function closeSettingsScreen({ fromPopState = false } = {}) {
+  if (!settingsOpen) return;
+  settingsOpen = false;
+  el.settingsScreen.classList.add('hidden');
+  if (!fromPopState && history.state?.nabeSettings) {
+    history.back();
+  }
+}
+
+el.btnSettingsBack.addEventListener('click', () => closeSettingsScreen());
 
 // ============================================================================
 // Render Functions
@@ -305,7 +299,6 @@ function renderChatList() {
     return;
   }
 
-  // Zero profile pictures, zero horizontal lines — seamless Android WhatsApp rows
   el.chatList.innerHTML = cats
     .map((c) => {
       const isCandidate = c.status === 'candidate';
@@ -330,7 +323,6 @@ function renderChatList() {
     .join('');
 }
 
-// INSTANT chat open — zero slide animation
 async function openCategoryChat(catId, { pushHistory = true } = {}) {
   const cat = store.getCategory(catId);
   if (!cat) return;
@@ -358,7 +350,6 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
   }
 }
 
-// INSTANT chat close — zero slide animation
 function closeCategoryChat({ fromPopState = false } = {}) {
   selectedCatId = null;
   starFilterOnly = false;
@@ -407,7 +398,6 @@ function renderActiveChat({ scrollToNew = false } = {}) {
 
   const chunks = [];
 
-  // ONLY "Yeni kategori adayı" — no extra explanation text
   if (cat.status === 'candidate') {
     chunks.push(`<div class="wp-pill">Yeni kategori adayı</div>`);
   }
@@ -416,7 +406,6 @@ function renderActiveChat({ scrollToNew = false } = {}) {
     chunks.push(`<div class="empty-state"><p>Bu görünümde nabe yok.</p></div>`);
   }
 
-  // Liked bubbles: ZERO timestamps
   for (const m of liked) {
     chunks.push(`
       <article class="msg-wrap liked" data-msg-id="${esc(m.id)}">
@@ -436,7 +425,6 @@ function renderActiveChat({ scrollToNew = false } = {}) {
   if (unread.length > 0 && !starFilterOnly) {
     chunks.push(`<div class="wp-pill" id="unread-divider">${unread.length} yeni nabe</div>`);
 
-    // Incoming bubbles: ZERO timestamps, Left Cross (✕) & Right Thumbs-Up (Beğen)
     for (const m of unread) {
       chunks.push(`
         <article class="msg-wrap unread" data-msg-id="${esc(m.id)}">
@@ -447,7 +435,7 @@ function renderActiveChat({ scrollToNew = false } = {}) {
                 ${WP_ICONS.passSvg}
               </button>
               <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
-                ${WP_ICONS.likeSvg}
+                ${WP_ICONS.likeOutlineSvg}
               </button>
             </div>
           </div>
@@ -551,7 +539,7 @@ function renderRequestList() {
 }
 
 // ============================================================================
-// Sheets (All Support Swipe-Down-To-Close)
+// Sheets (Nabe Actions, Move, Rename, Export, New Request)
 // ============================================================================
 
 function openLikedMessageSheet(catId, msgId) {
@@ -888,132 +876,6 @@ function openNewRequestSheet() {
   });
 }
 
-function openSettingsSheet() {
-  const buildSettingsHtml = () => `
-    <h3 class="sheet-title">Ayarlar</h3>
-
-    <div class="settings-group" style="padding-top:2px;">
-      <span class="settings-label">Görünüm</span>
-      <div class="segmented">
-        ${THEMES.map(
-          (t) => `<button type="button" class="seg-btn ${store.theme === t.id ? 'active' : ''}" data-set-theme="${t.id}">${esc(t.name)}</button>`
-        ).join('')}
-      </div>
-    </div>
-
-    <div class="settings-group">
-      <span class="settings-label">Yazı Boyutu</span>
-      <div class="segmented three">
-        ${FONT_SIZES.map(
-          (s) => `<button type="button" class="seg-btn ${store.fontSize === s.id ? 'active' : ''}" data-set-size="${s.id}">${esc(s.label)}</button>`
-        ).join('')}
-      </div>
-    </div>
-
-    <div class="settings-group">
-      <span class="settings-label">Yazı Tipi</span>
-      <div class="font-list">
-        ${FONTS.map(
-          (f) => `
-          <button type="button" class="font-row ${store.font === f.id ? 'active' : ''}" data-set-font="${f.id}">
-            <span class="font-sample" style="font-family:${f.family};font-weight:${f.weight};">${esc(f.name)}</span>
-            <span class="font-meta-tag">${esc(f.tag)}</span>
-          </button>
-        `
-        ).join('')}
-      </div>
-    </div>
-
-    <div class="settings-group">
-      <span class="settings-label">Varsayılan Üretim Ayarları</span>
-      <label class="field-label">
-        <span>Varsayılan Prompt</span>
-        <textarea id="set-def-prompt" class="text-area sm">${esc(store.queue.defaultPrompt || DEFAULT_PROMPT)}</textarea>
-      </label>
-      <label class="field-label">
-        <span>Varsayılan Adet</span>
-        <input type="number" id="set-def-count" class="text-input" min="1" max="100" value="${Number(store.queue.defaultCount || DEFAULT_COUNT)}">
-      </label>
-      <button type="button" id="btn-save-defaults" class="secondary-btn full">Varsayılanları Kaydet</button>
-    </div>
-
-    <div class="settings-group">
-      <span class="settings-label">Veri & Yedekleme</span>
-      <div class="btn-row">
-        <button type="button" id="btn-set-sync" class="secondary-btn">Şimdi Yenile</button>
-        <button type="button" id="btn-set-backup" class="secondary-btn">JSON Yedekle</button>
-      </div>
-      ${store.syncError ? `<div class="form-error">${esc(store.syncError)}</div>` : ''}
-    </div>
-
-    <div class="settings-group">
-      <span class="settings-label">GitHub Bağlantısı</span>
-      <p class="muted-text" style="margin:0;">Depo: <strong>nabedergisi/nabe-sistemi-data</strong></p>
-      <button type="button" id="btn-change-token" class="sheet-action-btn danger">
-        <span>GitHub Token'ı Değiştir / Çıkış</span>
-      </button>
-    </div>
-  `;
-
-  const bindSettingsEvents = () => {
-    const refreshInPlace = () => {
-      const sc = el.sheetContent.scrollTop;
-      const flSc = el.sheetContent.querySelector('.font-list')?.scrollTop || 0;
-      el.sheetContent.innerHTML = buildSettingsHtml();
-      bindSettingsEvents();
-      el.sheetContent.scrollTop = sc;
-      const fl = el.sheetContent.querySelector('.font-list');
-      if (fl) fl.scrollTop = flSc;
-    };
-
-    el.sheetContent.querySelectorAll('[data-set-theme]').forEach((b) => {
-      b.addEventListener('click', () => {
-        store.setTheme(b.dataset.setTheme);
-        refreshInPlace();
-      });
-    });
-
-    el.sheetContent.querySelectorAll('[data-set-size]').forEach((b) => {
-      b.addEventListener('click', () => {
-        store.setFontSize(b.dataset.setSize);
-        refreshInPlace();
-      });
-    });
-
-    el.sheetContent.querySelectorAll('[data-set-font]').forEach((b) => {
-      b.addEventListener('click', () => {
-        store.setFont(b.dataset.setFont);
-        refreshInPlace();
-      });
-    });
-
-    document.getElementById('btn-save-defaults').addEventListener('click', async () => {
-      const p = document.getElementById('set-def-prompt').value;
-      const c = document.getElementById('set-def-count').value;
-      await store.updateQueueDefaults({ defaultPrompt: p, defaultCount: c });
-      closeSheet();
-    });
-
-    document.getElementById('btn-set-sync').addEventListener('click', async () => {
-      closeSheet();
-      await store.refreshFromRemote();
-    });
-
-    document.getElementById('btn-set-backup').addEventListener('click', async () => {
-      closeSheet();
-      await store.exportFullBackupJson();
-    });
-
-    document.getElementById('btn-change-token').addEventListener('click', () => {
-      closeSheet();
-      store.disconnectToken();
-    });
-  };
-
-  openSheet(buildSettingsHtml());
-  bindSettingsEvents();
-}
-
 // ============================================================================
 // Event Wiring
 // ============================================================================
@@ -1070,7 +932,7 @@ el.btnSync.addEventListener('click', async () => {
   renderAll();
 });
 
-el.btnOpenSettings.addEventListener('click', openSettingsSheet);
+el.btnOpenSettings.addEventListener('click', () => openSettingsScreen());
 
 el.chatList.addEventListener('click', (e) => {
   const row = e.target.closest('.chat-row');
@@ -1093,11 +955,19 @@ el.btnChatMenu.addEventListener('click', () => {
   if (selectedCatId) openChatOverflowSheet(selectedCatId);
 });
 
-// Instant Like & Pass — ZERO Undo Toast
+// Like turns filled green (#21C063) immediately on tap, then promotes Nabe to liked bubble
 el.chatMessages.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('[data-action="like"]');
   if (likeBtn && selectedCatId) {
-    await store.likeMessage(selectedCatId, likeBtn.dataset.msgId);
+    if (likeBtn.dataset.busy) return;
+    likeBtn.dataset.busy = '1';
+    const catId = selectedCatId;
+    const msgId = likeBtn.dataset.msgId;
+    likeBtn.innerHTML = WP_ICONS.likeFilledSvg;
+    likeBtn.classList.add('liked-green');
+    setTimeout(async () => {
+      await store.likeMessage(catId, msgId);
+    }, 240);
     return;
   }
 
@@ -1191,14 +1061,19 @@ window.addEventListener('popstate', () => {
     closeSheet();
     return;
   }
+  if (settingsOpen) {
+    closeSettingsScreen({ fromPopState: true });
+    return;
+  }
   if (selectedCatId) {
     closeCategoryChat({ fromPopState: true });
   }
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !el.sheetBackdrop.classList.contains('hidden')) {
-    closeSheet();
+  if (e.key === 'Escape') {
+    if (!el.sheetBackdrop.classList.contains('hidden')) closeSheet();
+    else if (settingsOpen) closeSettingsScreen();
   }
 });
 

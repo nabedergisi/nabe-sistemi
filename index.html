@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="wp-dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0B141A" id="meta-theme-color">
+  <meta name="theme-color" content="#0B141A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Nabe">
@@ -14,14 +14,13 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- Left / Main Authentic Android WhatsApp Pane -->
     <aside id="main-pane" class="main-pane">
-      <!-- Seamless Top Bar matching real Android WhatsApp -->
       <header class="top-bar">
         <h1 class="brand-title" id="brand-title">Nabe</h1>
         <div class="top-bar-actions">
@@ -35,7 +34,7 @@
         </div>
       </header>
 
-      <!-- Always-Ready WhatsApp Pill Search Bar -->
+      <!-- Pill Search Bar -->
       <div class="wp-search-wrap">
         <div class="wp-search-pill">
           <svg class="wp-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.1-4.1"/></svg>
@@ -46,7 +45,7 @@
         </div>
       </div>
 
-      <!-- Tab 1: Sohbetler (Categories — Zero Profile Pictures) -->
+      <!-- Tab 1: Sohbetler -->
       <section id="tab-chats" class="tab-view active">
         <div class="filter-bar" id="chat-filters">
           <button type="button" class="filter-chip active" data-filter="all">Tümü</button>
@@ -60,7 +59,7 @@
         <div id="chat-list" class="scroll-list" role="list"></div>
       </section>
 
-      <!-- Tab 2: Geçmiş (Okuduklarım) -->
+      <!-- Tab 2: Geçmiş -->
       <section id="tab-history" class="tab-view">
         <div class="section-subbar">
           <span class="subbar-note" id="history-summary">Geçilen nabeler burada saklanır</span>
@@ -69,7 +68,7 @@
         <div id="history-list" class="scroll-list"></div>
       </section>
 
-      <!-- Tab 3: İstekler (Queue) -->
+      <!-- Tab 3: İstekler -->
       <section id="tab-requests" class="tab-view">
         <div class="section-subbar">
           <span class="subbar-note">Kuyruğa gönderilen üretim istekleri</span>
@@ -78,12 +77,12 @@
         <div id="request-list" class="scroll-list"></div>
       </section>
 
-      <!-- Authentic Android WhatsApp Squircle Green FAB -->
+      <!-- Squircle Green FAB -->
       <button type="button" id="fab-new-request" class="fab" aria-label="Yeni nabe isteği oluştur">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-3 9h-4v4h-2v-4H7V9h4V5h2v4h4v2Z"/></svg>
       </button>
 
-      <!-- Authentic Android WhatsApp Material You Bottom Navigation -->
+      <!-- Bottom Navigation -->
       <nav class="bottom-nav" aria-label="Ana menü">
         <button type="button" class="nav-item active" data-tab="chats" id="nav-chats">
           <span class="nav-pill">
@@ -110,16 +109,14 @@
       </nav>
     </aside>
 
-    <!-- Right / Authentic Android WhatsApp Chat Screen (Instant Open/Close, Zero Profile Pic) -->
+    <!-- Right / Chat Screen -->
     <main id="chat-pane" class="chat-pane">
-      <!-- Desktop Empty State -->
       <div id="chat-empty-desktop" class="chat-empty-desktop">
         <div class="empty-emblem">N</div>
         <h2>Nabe</h2>
         <p>Soldaki listeden bir kategori sohbeti seçin.</p>
       </div>
 
-      <!-- Active Chat Container -->
       <div id="chat-active-view" class="chat-active-view hidden">
         <header class="chat-header">
           <button type="button" id="btn-chat-back" class="icon-btn back-btn" aria-label="Geri dön">
@@ -147,6 +144,17 @@
         <div id="chat-messages" class="chat-messages"></div>
       </div>
     </main>
+  </div>
+
+  <!-- Full-Screen Settings Page (Closed ONLY via Back Button, No Swipe-Down) -->
+  <div id="settings-screen" class="settings-screen hidden" role="dialog" aria-modal="true" aria-label="Ayarlar">
+    <header class="settings-header">
+      <button type="button" id="btn-settings-back" class="icon-btn" aria-label="Geri dön">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <h2 class="settings-header-title">Ayarlar</h2>
+    </header>
+    <div id="settings-body" class="settings-body"></div>
   </div>
 
   <!-- Setup Overlay -->
@@ -180,7 +188,7 @@
     </div>
   </div>
 
-  <!-- Swipe-Down-To-Close Bottom Sheet Container -->
+  <!-- Bottom Sheet (for Nabe actions, Move, Rename, New Request) -->
   <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
     <div id="sheet-panel" class="sheet-panel" role="dialog" aria-modal="true">
       <div class="sheet-drag-zone" id="sheet-drag-zone">
