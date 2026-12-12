@@ -46,7 +46,7 @@
   --border-strong: rgba(233, 237, 239, 0.16);
   --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.62);
 
-  --wp-wallpaper: url('../icons/wp-wallpaper-dark.png');
+  --wp-wallpaper: url('../icons/wp-wallpaper-dark.png?v=8');
 
   --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
   --safe-top: env(safe-area-inset-top, 0px);

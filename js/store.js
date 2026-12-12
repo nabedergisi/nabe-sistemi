@@ -62,7 +62,8 @@ export function currentMonthKey() {
 
 export class NabeStore {
   constructor() {
-    this.isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+    const qs = new URLSearchParams(window.location.search);
+    this.isDemo = qs.get('demo') === '1' || qs.has('onizleme');
     this.token = localStorage.getItem(TOKEN_KEY) || '';
     this.gh = new GitHubClient({ token: this.token, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
 
