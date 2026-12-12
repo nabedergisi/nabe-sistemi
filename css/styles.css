@@ -868,6 +868,13 @@ a {
 .msg-wrap.liked .msg-bubble {
   background: var(--wp-bubble-out);
   border-top-right-radius: 3px;
+  padding: 8px 12px 8px;
+}
+
+.msg-wrap.liked .msg-bubble::after {
+  content: "";
+  display: table;
+  clear: both;
 }
 
 .msg-wrap.liked .msg-bubble::before {
@@ -908,13 +915,17 @@ a {
   -webkit-user-select: text;
 }
 
+.msg-wrap.liked .msg-text {
+  display: inline;
+}
+
 .msg-liked-footer {
-  display: flex;
+  float: right;
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 3px;
-  min-height: 18px;
+  gap: 5px;
+  margin: 4px -3px -2px 10px;
+  height: 18px;
 }
 
 .msg-star-icon {
