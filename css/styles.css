@@ -15,7 +15,7 @@
   --bg-search: #232B2F;
   --bg-input: #232E35;
 
-  --wp-canvas-bg: #0B141A;
+  --wp-canvas-bg: #0B1014;
   --wp-bubble-in: #1F2C34;
   --wp-bubble-out: #144D37;
   --wp-bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.28);
@@ -190,6 +190,7 @@ a {
   }
 
   .chat-empty-desktop {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -200,10 +201,24 @@ a {
     color: var(--text-secondary);
     gap: 10px;
     background-color: var(--wp-canvas-bg);
+    overflow: hidden;
+  }
+
+  .chat-empty-desktop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     background-image: var(--wp-wallpaper);
     background-repeat: repeat;
-    background-size: 390px auto;
+    background-size: 412.5px 749.25px;
     background-position: top center;
+    opacity: 0.065;
+    pointer-events: none;
+  }
+
+  .chat-empty-desktop > * {
+    position: relative;
+    z-index: 1;
   }
 
   .chat-empty-desktop h2 {
@@ -711,16 +726,32 @@ a {
 }
 
 /* ==========================================================================
-   Chat Screen with Official WhatsApp Dark Wallpaper
+   Chat Screen with Official Transparent WhatsApp Dark Doodle Tile
    ========================================================================== */
 .chat-active-view {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  background-color: var(--wp-canvas-bg);
+  overflow: hidden;
+}
+
+.wp-wallpaper-layer {
+  position: absolute;
+  inset: 0;
+  background-image: var(--wp-wallpaper);
+  background-repeat: repeat;
+  background-size: 412.5px 749.25px;
+  background-position: top center;
+  opacity: 0.065;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .chat-header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -779,6 +810,8 @@ a {
 }
 
 .chat-messages {
+  position: relative;
+  z-index: 1;
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
@@ -787,11 +820,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  background-color: var(--wp-canvas-bg);
-  background-image: var(--wp-wallpaper);
-  background-repeat: repeat;
-  background-size: 390px auto;
-  background-position: top center;
+  background: transparent;
 }
 
 .wp-pill {
@@ -920,7 +949,7 @@ a {
   height: 14px;
 }
 
-/* Incoming Unread Footer: Neutral Gray Icons -> Beğen Turns Vibrant Green on Tap */
+/* Incoming Unread Footer: Clean Neutral Cross & Thumbs-Up */
 .msg-action-footer {
   display: flex;
   align-items: center;
@@ -938,24 +967,11 @@ a {
   height: 32px;
   border-radius: 50%;
   color: var(--text-secondary);
-  transition: color 120ms ease, background-color 120ms ease, transform 140ms ease;
 }
 
 .symbol-btn svg {
   width: 18px;
   height: 18px;
-}
-
-.symbol-btn.pass-symbol:active {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.symbol-btn.like-symbol:active,
-.symbol-btn.like-symbol.liked-green {
-  color: var(--wp-green);
-  background: var(--accent-soft);
-  transform: scale(1.14);
 }
 
 /* ==========================================================================

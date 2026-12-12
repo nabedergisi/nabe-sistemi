@@ -955,19 +955,11 @@ el.btnChatMenu.addEventListener('click', () => {
   if (selectedCatId) openChatOverflowSheet(selectedCatId);
 });
 
-// Like turns filled green (#21C063) immediately on tap, then promotes Nabe to liked bubble
+// Instant Like (directly moves to user side) & Instant Pass
 el.chatMessages.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('[data-action="like"]');
   if (likeBtn && selectedCatId) {
-    if (likeBtn.dataset.busy) return;
-    likeBtn.dataset.busy = '1';
-    const catId = selectedCatId;
-    const msgId = likeBtn.dataset.msgId;
-    likeBtn.innerHTML = WP_ICONS.likeFilledSvg;
-    likeBtn.classList.add('liked-green');
-    setTimeout(async () => {
-      await store.likeMessage(catId, msgId);
-    }, 240);
+    await store.likeMessage(selectedCatId, likeBtn.dataset.msgId);
     return;
   }
 
