@@ -1,9 +1,10 @@
-const CACHE_NAME = 'nabe-sistemi-shell-v1';
+const CACHE_NAME = 'nabe-sistemi-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/styles.css',
+  './js/themes.js',
   './js/db.js',
   './js/github.js',
   './js/store.js',
@@ -33,10 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Never intercept GitHub API calls
   if (url.hostname === 'api.github.com') return;
 
-  // Network-first for HTML & same-origin code so updates appear quickly, fallback to cache offline
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(req)

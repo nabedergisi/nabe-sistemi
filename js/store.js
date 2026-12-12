@@ -5,9 +5,12 @@
 import { idbGet, idbSet, idbDelete } from './db.js';
 import { GitHubClient, DEFAULT_OWNER, DEFAULT_REPO } from './github.js';
 import { createDemoSnapshot } from './demo.js';
+import { getThemeDef, getFontDef, getFontSizeDef } from './themes.js';
 
 const TOKEN_KEY = 'nabe_gh_token_v1';
-const THEME_KEY = 'nabe_theme_v1';
+const THEME_KEY = 'nabe_theme_v2';
+const FONT_KEY = 'nabe_font_v1';
+const FONT_SIZE_KEY = 'nabe_font_size_v1';
 const CALM_HUES = [152, 168, 185, 205, 32, 22, 44, 138, 195, 14, 120, 175];
 
 export const DEFAULT_PROMPT =
@@ -65,7 +68,9 @@ export class NabeStore {
   constructor() {
     this.isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
     this.token = localStorage.getItem(TOKEN_KEY) || '';
-    this.theme = localStorage.getItem(THEME_KEY) || 'dark';
+    this.theme = localStorage.getItem(THEME_KEY) || 'monolith';
+    this.font = localStorage.getItem(FONT_KEY) || 'cormorant';
+    this.fontSize = localStorage.getItem(FONT_SIZE_KEY) || 'md';
     this.gh = new GitHubClient({ token: this.token, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
 
     this.categories = [];
@@ -112,12 +117,38 @@ export class NabeStore {
     return !this.isDemo && !this.token;
   }
 
-  setTheme(theme) {
-    this.theme = theme === 'light' ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, this.theme);
-    document.documentElement.setAttribute('data-theme', this.theme);
+  applyAppearance() {
+    const t = getThemeDef(this.theme);
+    const f = getFontDef(this.font);
+    const sz = getFontSizeDef(this.fontSize);
+
+    document.documentElement.setAttribute('data-theme', t.id);
+    document.documentElement.style.setProperty('--font-poetic', f.family);
+    document.documentElement.style.setProperty('--font-poetic-weight', String(f.weight));
+    document.documentElement.style.setProperty('--font-poetic-size', `${(sz.px * f.sizeBoost).toFixed(1)}px`);
+
     const meta = document.getElementById('meta-theme-color');
-    if (meta) meta.setAttribute('content', this.theme === 'light' ? '#faf7f1' : '#111a17');
+    if (meta) meta.setAttribute('content', t.metaColor);
+  }
+
+  setTheme(themeId) {
+    this.theme = getThemeDef(themeId).id;
+    localStorage.setItem(THEME_KEY, this.theme);
+    this.applyAppearance();
+    this.emit();
+  }
+
+  setFont(fontId) {
+    this.font = getFontDef(fontId).id;
+    localStorage.setItem(FONT_KEY, this.font);
+    this.applyAppearance();
+    this.emit();
+  }
+
+  setFontSize(sizeId) {
+    this.fontSize = getFontSizeDef(sizeId).id;
+    localStorage.setItem(FONT_SIZE_KEY, this.fontSize);
+    this.applyAppearance();
     this.emit();
   }
 
@@ -140,7 +171,7 @@ export class NabeStore {
   }
 
   async init() {
-    this.setTheme(this.theme);
+    this.applyAppearance();
 
     if (this.isDemo) {
       const snap = createDemoSnapshot();

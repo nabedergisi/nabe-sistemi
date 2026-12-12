@@ -1,8 +1,9 @@
 /**
- * Nabe Sistemi — Mobile WhatsApp-Style PWA UI Controller
+ * Nabe Sistemi — Multi-Theme 3D Editorial Mobile PWA UI Controller
  */
 
 import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js';
+import { THEMES, FONTS, FONT_SIZES, getThemeDef } from './themes.js';
 
 const store = new NabeStore();
 
@@ -13,9 +14,11 @@ let searchOpen = false;
 let searchQuery = '';
 let selectedCatId = null;
 let starFilterOnly = false;
+let justPromotedMsgId = null;
 let toastTimer = null;
 let activeUndoFn = null;
 let longPressTimer = null;
+let sheetCloseTimer = null;
 
 // DOM Refs
 const el = {
@@ -27,6 +30,7 @@ const el = {
   btnOpenSearch: document.getElementById('btn-open-search'),
   btnCloseSearch: document.getElementById('btn-close-search'),
   btnClearSearch: document.getElementById('btn-clear-search'),
+  btnOpenAppearance: document.getElementById('btn-open-appearance'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnSync: document.getElementById('btn-sync'),
   syncLabel: document.getElementById('sync-label'),
@@ -36,6 +40,7 @@ const el = {
   tabRequests: document.getElementById('tab-requests'),
   chatFilters: document.getElementById('chat-filters'),
   countUnreadChip: document.getElementById('count-unread-chip'),
+  filterStarIcon: document.getElementById('filter-star-icon'),
   chatList: document.getElementById('chat-list'),
   historyList: document.getElementById('history-list'),
   historySummary: document.getElementById('history-summary'),
@@ -125,7 +130,7 @@ function formatMsgTime(iso) {
 }
 
 // ============================================================================
-// Toast & Bottom Sheet
+// Toast & Animated Bottom Sheet
 // ============================================================================
 
 function showToast(message, undoFn = null, duration = 4500) {
@@ -148,19 +153,31 @@ el.toastUndo.addEventListener('click', async () => {
   el.toast.classList.add('hidden');
   clearTimeout(toastTimer);
   await fn();
+  if (selectedCatId) {
+    requestAnimationFrame(() => {
+      el.chatMessages.scrollTo({ top: el.chatMessages.scrollHeight, behavior: 'smooth' });
+    });
+  }
   showToast('İşlem geri alındı');
 });
 
 function openSheet(html) {
-  el.sheetContent.innerHTML = html;
-  el.sheetBackdrop.classList.remove('hidden');
+  clearTimeout(sheetCloseTimer);
+  el.sheetBackdrop.classList.remove('closing', 'hidden');
   el.sheetBackdrop.setAttribute('aria-hidden', 'false');
+  el.sheetContent.innerHTML = html;
 }
 
 function closeSheet() {
-  el.sheetBackdrop.classList.add('hidden');
+  if (el.sheetBackdrop.classList.contains('hidden')) return;
+  clearTimeout(sheetCloseTimer);
+  el.sheetBackdrop.classList.add('closing');
   el.sheetBackdrop.setAttribute('aria-hidden', 'true');
-  el.sheetContent.innerHTML = '';
+  sheetCloseTimer = setTimeout(() => {
+    el.sheetBackdrop.classList.add('hidden');
+    el.sheetBackdrop.classList.remove('closing');
+    el.sheetContent.innerHTML = '';
+  }, 180);
 }
 
 el.sheetBackdrop.addEventListener('click', (e) => {
@@ -172,6 +189,9 @@ el.sheetBackdrop.addEventListener('click', (e) => {
 // ============================================================================
 
 function renderAll() {
+  const themeDef = getThemeDef(store.theme);
+  if (el.filterStarIcon) el.filterStarIcon.innerHTML = themeDef.starSvg;
+
   el.setupOverlay.classList.toggle('hidden', !store.needsSetup());
   renderSyncStatus();
   renderBadges();
@@ -261,7 +281,7 @@ function renderChatList() {
       const isSelected = c.id === selectedCatId;
       return `
         <button type="button" class="chat-row ${hasUnread ? 'has-unread' : ''} ${isSelected ? 'selected' : ''}" data-cat-id="${esc(c.id)}" role="listitem">
-          <div class="avatar ${isCandidate ? 'candidate' : ''}" style="--hue:${Number(c.avatarHue || 155)}">${esc(getInitials(c.name))}</div>
+          <div class="avatar ${isCandidate ? 'candidate' : ''}">${esc(getInitials(c.name))}</div>
           <div class="chat-row-body">
             <div class="chat-row-top">
               <span class="chat-row-name">${esc(c.name)}</span>
@@ -300,7 +320,7 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
   el.chatMessages.innerHTML = '<div class="empty-state"><p>Yükleniyor…</p></div>';
 
   await store.loadChat(catId);
-  renderActiveChat({ scrollToNew: true });
+  renderActiveChat({ scrollToNew: true, animateEntrance: true });
 }
 
 function closeCategoryChat({ fromPopState = false } = {}) {
@@ -317,9 +337,9 @@ function closeCategoryChat({ fromPopState = false } = {}) {
 }
 
 function renderChatHeader(cat) {
+  const themeDef = getThemeDef(store.theme);
   const isCandidate = cat.status === 'candidate';
   el.chatHeaderAvatar.textContent = getInitials(cat.name);
-  el.chatHeaderAvatar.style.setProperty('--hue', String(cat.avatarHue || 155));
   el.chatHeaderAvatar.className = `avatar sm ${isCandidate ? 'candidate' : ''}`;
   el.chatHeaderTitle.textContent = cat.name;
 
@@ -327,21 +347,23 @@ function renderChatHeader(cat) {
   if (isCandidate) parts.push('Yeni kategori adayı');
   else parts.push(`${cat.likedCount || 0} beğenilen`);
   if ((cat.unreadCount || 0) > 0) parts.push(`${cat.unreadCount} yeni`);
-  if ((cat.starredCount || 0) > 0) parts.push(`${cat.starredCount} ★`);
+  if ((cat.starredCount || 0) > 0) parts.push(`${cat.starredCount} yıldızlı`);
   el.chatHeaderSub.textContent = parts.join(' · ');
 
+  el.btnChatStarFilter.innerHTML = starFilterOnly ? themeDef.starSvg : themeDef.starOutlineSvg;
   el.btnChatStarFilter.classList.toggle('active', starFilterOnly);
   el.btnChatStarFilter.classList.toggle('hidden', (cat.starredCount || 0) === 0 && !starFilterOnly);
   el.btnChatExport.classList.toggle('hidden', (cat.likedCount || 0) === 0);
 }
 
-function renderActiveChat({ scrollToNew = false } = {}) {
+function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {}) {
   const cat = store.getCategory(selectedCatId);
   if (!cat) {
     closeCategoryChat({ fromPopState: true });
     return;
   }
 
+  const themeDef = getThemeDef(store.theme);
   renderChatHeader(cat);
   const chat = store.chats.get(selectedCatId);
   if (!chat) return;
@@ -352,6 +374,7 @@ function renderActiveChat({ scrollToNew = false } = {}) {
   if (starFilterOnly) liked = liked.filter((m) => m.starred);
 
   const chunks = [];
+  let staggerIdx = 0;
 
   if (cat.status === 'candidate') {
     chunks.push(`
@@ -366,12 +389,14 @@ function renderActiveChat({ scrollToNew = false } = {}) {
   }
 
   for (const m of liked) {
+    const isPromoted = justPromotedMsgId === m.id;
+    const st = animateEntrance ? Math.min(staggerIdx++, 8) : 0;
     chunks.push(`
-      <article class="msg-wrap liked" data-msg-id="${esc(m.id)}">
+      <article class="msg-wrap liked ${isPromoted ? 'just-promoted' : ''}" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
         <div class="msg-bubble" data-liked-bubble="${esc(m.id)}">
           <div class="msg-text">${esc(m.text)}</div>
           <div class="msg-meta">
-            ${m.starred ? '<span class="msg-star-icon" aria-label="Yıldızlı">★</span>' : ''}
+            ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${themeDef.starSvg}</span>` : ''}
             <span>${esc(formatMsgTime(m.reviewedAt || m.createdAt))}</span>
             <button type="button" class="msg-more-btn" data-msg-menu="${esc(m.id)}" aria-label="Nabe seçenekleri">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
@@ -386,28 +411,27 @@ function renderActiveChat({ scrollToNew = false } = {}) {
     chunks.push(`<div class="unread-divider" id="unread-divider">Yeni Gelenler · ${unread.length}</div>`);
 
     for (const m of unread) {
+      const st = animateEntrance ? Math.min(staggerIdx++, 8) : 0;
       chunks.push(`
-        <article class="msg-wrap unread" data-msg-id="${esc(m.id)}">
+        <article class="msg-wrap unread" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
           <div class="msg-bubble">
             <div class="msg-text">${esc(m.text)}</div>
-            <div class="msg-meta">
-              <span>${esc(formatMsgTime(m.createdAt))}</span>
+            <div class="msg-action-footer">
+              <button type="button" class="symbol-btn pass-symbol" data-action="pass" data-msg-id="${esc(m.id)}" aria-label="Geç">
+                ${themeDef.passSvg}
+              </button>
+              <span class="msg-time-inline">${esc(formatMsgTime(m.createdAt))}</span>
+              <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
+                ${themeDef.likeSvg}
+              </button>
             </div>
-          </div>
-          <div class="review-actions">
-            <button type="button" class="btn-pass" data-action="pass" data-msg-id="${esc(m.id)}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-              <span>Geç</span>
-            </button>
-            <button type="button" class="btn-like" data-action="like" data-msg-id="${esc(m.id)}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Beğen</span>
-            </button>
           </div>
         </article>
       `);
     }
   }
+
+  justPromotedMsgId = null;
 
   const prevScroll = el.chatMessages.scrollTop;
   el.chatMessages.innerHTML = chunks.join('');
@@ -507,6 +531,109 @@ function renderRequestList() {
 }
 
 // ============================================================================
+// Appearance Studio Sheet (6 Themes + 9 Fonts + 3 Font Sizes + Live 3D Preview)
+// ============================================================================
+
+function openAppearanceSheet() {
+  const renderStudioHtml = () => {
+    const curTheme = getThemeDef(store.theme);
+    return `
+      <h3 class="sheet-title">Tema ve Yazı Tipi</h3>
+
+      <div class="live-preview-box">
+        <div class="live-preview-text">Gece yarısı içime düşen o ince çatlak<br>sözden önce sükûtu öğretti bana.</div>
+        <div class="msg-action-footer">
+          <span class="symbol-btn pass-symbol" aria-hidden="true">${curTheme.passSvg}</span>
+          <span class="msg-time-inline">${esc(curTheme.name)}</span>
+          <span class="symbol-btn like-symbol" aria-hidden="true">${curTheme.likeSvg}</span>
+        </div>
+      </div>
+
+      <div class="settings-group" style="padding-top:4px;">
+        <span class="settings-label">Temalar</span>
+        <div class="theme-grid">
+          ${THEMES.map(
+            (t) => `
+            <button type="button" class="theme-card ${store.theme === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
+              <div class="theme-card-top">
+                <span class="theme-swatches">
+                  ${t.swatches.map((hex) => `<span class="swatch-dot" style="background:${hex}"></span>`).join('')}
+                </span>
+                <span class="theme-mini-icon">${t.likeSvg}</span>
+              </div>
+              <span class="theme-card-name">${esc(t.name)}</span>
+              <span class="theme-card-sub">${esc(t.subtitle)}</span>
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">Yazı Boyutu</span>
+        <div class="segmented">
+          ${FONT_SIZES.map(
+            (s) => `<button type="button" class="seg-btn ${store.fontSize === s.id ? 'active' : ''}" data-pick-size="${s.id}">${esc(s.label)}</button>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">Yazı Tipi (${FONTS.length} Seçenek)</span>
+        <div class="font-list">
+          ${FONTS.map(
+            (f) => `
+            <button type="button" class="font-row ${store.font === f.id ? 'active' : ''}" data-pick-font="${f.id}">
+              <span class="font-sample" style="font-family:${f.family};font-weight:${f.weight};">${esc(f.name)}</span>
+              <span class="font-meta-tag">${esc(f.tag)}</span>
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+    `;
+  };
+
+  const bindStudioEvents = () => {
+    el.sheetContent.querySelectorAll('[data-pick-theme]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const prevScroll = el.sheetPanel.scrollTop;
+        store.setTheme(b.dataset.pickTheme);
+        el.sheetContent.innerHTML = renderStudioHtml();
+        bindStudioEvents();
+        el.sheetPanel.scrollTop = prevScroll;
+      });
+    });
+
+    el.sheetContent.querySelectorAll('[data-pick-size]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const prevScroll = el.sheetPanel.scrollTop;
+        store.setFontSize(b.dataset.pickSize);
+        el.sheetContent.innerHTML = renderStudioHtml();
+        bindStudioEvents();
+        el.sheetPanel.scrollTop = prevScroll;
+      });
+    });
+
+    el.sheetContent.querySelectorAll('[data-pick-font]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const fontScroll = el.sheetContent.querySelector('.font-list')?.scrollTop || 0;
+        const panelScroll = el.sheetPanel.scrollTop;
+        store.setFont(b.dataset.pickFont);
+        el.sheetContent.innerHTML = renderStudioHtml();
+        bindStudioEvents();
+        el.sheetPanel.scrollTop = panelScroll;
+        const fl = el.sheetContent.querySelector('.font-list');
+        if (fl) fl.scrollTop = fontScroll;
+      });
+    });
+  };
+
+  openSheet(renderStudioHtml());
+  bindStudioEvents();
+}
+
+// ============================================================================
 // Sheets: Liked Nabe Actions, Move Category, Rename, Export, New Request, Settings
 // ============================================================================
 
@@ -514,25 +641,26 @@ function openLikedMessageSheet(catId, msgId) {
   const chat = store.chats.get(catId);
   const msg = chat?.messages?.find((m) => m.id === msgId);
   if (!msg) return;
+  const themeDef = getThemeDef(store.theme);
 
   openSheet(`
     <h3 class="sheet-title">Nabe Yönetimi</h3>
     <p class="sheet-subtitle">${esc(msg.text.slice(0, 120))}${msg.text.length > 120 ? '…' : ''}</p>
     <div class="sheet-action-list">
       <button type="button" class="sheet-action-btn star" id="act-star">
-        <svg viewBox="0 0 24 24" fill="${msg.starred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${msg.starred ? themeDef.starSvg : themeDef.starOutlineSvg}
         <span>${msg.starred ? 'Yıldızı Kaldır' : 'Yıldızla'}</span>
       </button>
       <button type="button" class="sheet-action-btn" id="act-copy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         <span>Metni Kopyala</span>
       </button>
       <button type="button" class="sheet-action-btn" id="act-move">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         <span>Başka Kategoriye Taşı</span>
       </button>
       <button type="button" class="sheet-action-btn danger" id="act-remove">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
         <span>Geçmişe Gönder</span>
       </button>
     </div>
@@ -541,7 +669,7 @@ function openLikedMessageSheet(catId, msgId) {
   document.getElementById('act-star').addEventListener('click', async () => {
     const starred = await store.toggleStar(catId, msgId);
     closeSheet();
-    showToast(starred ? 'Yıldızlandı ★' : 'Yıldız kaldırıldı');
+    showToast(starred ? 'Yıldızlandı' : 'Yıldız kaldırıldı');
   });
 
   document.getElementById('act-copy').addEventListener('click', async () => {
@@ -700,6 +828,7 @@ function openRenameCategorySheet(catId) {
 
 function openExportOrDownload(catId) {
   const cat = store.getCategory(catId);
+  const themeDef = getThemeDef(store.theme);
   if (!cat || (cat.likedCount || 0) === 0) {
     showToast('İndirilecek beğenilen nabe yok');
     return;
@@ -717,11 +846,11 @@ function openExportOrDownload(catId) {
     <p class="sheet-subtitle">${esc(cat.name)}</p>
     <div class="sheet-action-list">
       <button type="button" class="sheet-action-btn" id="exp-all">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Tüm Beğenilenler (${cat.likedCount})</span>
       </button>
       <button type="button" class="sheet-action-btn star" id="exp-star">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${themeDef.starSvg}
         <span>Sadece Yıldızlılar (${cat.starredCount})</span>
       </button>
     </div>
@@ -749,19 +878,23 @@ function openChatOverflowSheet(catId) {
     <p class="sheet-subtitle">${esc(cat.name)}</p>
     <div class="sheet-action-list">
       <button type="button" class="sheet-action-btn" id="chat-act-rename">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span>Kategori Adını Düzenle</span>
       </button>
       ${
         (cat.likedCount || 0) > 0
           ? `<button type="button" class="sheet-action-btn" id="chat-act-export">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Metin Dosyası (.txt) İndir</span>
             </button>`
           : ''
       }
+      <button type="button" class="sheet-action-btn" id="chat-act-appearance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/></svg>
+        <span>Tema & Yazı Tipi Değiştir</span>
+      </button>
       <button type="button" class="sheet-action-btn" id="chat-act-refresh">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         <span>Bu Sohbeti Yenile</span>
       </button>
     </div>
@@ -769,6 +902,7 @@ function openChatOverflowSheet(catId) {
 
   document.getElementById('chat-act-rename').addEventListener('click', () => openRenameCategorySheet(catId));
   document.getElementById('chat-act-export')?.addEventListener('click', () => openExportOrDownload(catId));
+  document.getElementById('chat-act-appearance').addEventListener('click', openAppearanceSheet);
   document.getElementById('chat-act-refresh').addEventListener('click', async () => {
     closeSheet();
     await store.loadChat(catId, { forceRemote: true });
@@ -783,7 +917,7 @@ function openNewRequestSheet() {
 
   openSheet(`
     <h3 class="sheet-title">Yeni Nabe İsteği</h3>
-    <p class="sheet-subtitle">İsteğiniz Antigravity kuyruğuna eklenir; sıradaki çalışmada nabeler otomatik üretilip sohbetlerinize gönderilir.</p>
+    <p class="sheet-subtitle">İsteğiniz Antigravity kuyruğuna eklenir; zamanlanmış görevde veya /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
     <form id="req-form" class="form-stack">
       <label class="field-label">
         <span>Girdi (Ayet, hadis, söz veya konu)</span>
@@ -860,15 +994,16 @@ function openNewRequestSheet() {
 }
 
 function openSettingsSheet() {
+  const curTheme = getThemeDef(store.theme);
   openSheet(`
     <h3 class="sheet-title">Ayarlar</h3>
 
     <div class="settings-group">
       <span class="settings-label">Görünüm</span>
-      <div class="segmented">
-        <button type="button" class="seg-btn ${store.theme === 'dark' ? 'active' : ''}" data-set-theme="dark">Gece</button>
-        <button type="button" class="seg-btn ${store.theme === 'light' ? 'active' : ''}" data-set-theme="light">Gündüz</button>
-      </div>
+      <button type="button" id="btn-settings-appearance" class="sheet-action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9"/></svg>
+        <span>Tema & Yazı Tipi — <strong>${esc(curTheme.name)}</strong></span>
+      </button>
     </div>
 
     <div class="settings-group">
@@ -902,12 +1037,7 @@ function openSettingsSheet() {
     </div>
   `);
 
-  document.querySelectorAll('[data-set-theme]').forEach((b) => {
-    b.addEventListener('click', () => {
-      store.setTheme(b.dataset.setTheme);
-      openSettingsSheet();
-    });
-  });
+  document.getElementById('btn-settings-appearance').addEventListener('click', openAppearanceSheet);
 
   document.getElementById('btn-save-defaults').addEventListener('click', async () => {
     const p = document.getElementById('set-def-prompt').value;
@@ -939,7 +1069,6 @@ function openSettingsSheet() {
 // Event Wiring
 // ============================================================================
 
-// Tab Switching
 el.navItems.forEach((btn) => {
   btn.addEventListener('click', async () => {
     const tab = btn.dataset.tab;
@@ -959,7 +1088,6 @@ el.navItems.forEach((btn) => {
   });
 });
 
-// Chat Filter Chips
 el.chatFilters.addEventListener('click', (e) => {
   const chip = e.target.closest('.filter-chip');
   if (!chip) return;
@@ -968,7 +1096,6 @@ el.chatFilters.addEventListener('click', (e) => {
   renderChatList();
 });
 
-// Header Search
 el.btnOpenSearch.addEventListener('click', () => {
   searchOpen = true;
   el.headerBrand.classList.add('hidden');
@@ -1002,7 +1129,6 @@ el.searchInput.addEventListener('input', () => {
   renderAll();
 });
 
-// Header Sync & Settings
 el.btnSync.addEventListener('click', async () => {
   if (store.isDemo) {
     showToast('Önizleme modundasınız');
@@ -1013,16 +1139,15 @@ el.btnSync.addEventListener('click', async () => {
   renderAll();
 });
 
+el.btnOpenAppearance.addEventListener('click', openAppearanceSheet);
 el.btnOpenSettings.addEventListener('click', openSettingsSheet);
 
-// Open Category Chat
 el.chatList.addEventListener('click', (e) => {
   const row = e.target.closest('.chat-row');
   if (!row) return;
   openCategoryChat(row.dataset.catId);
 });
 
-// Chat Header Actions
 el.btnChatBack.addEventListener('click', () => closeCategoryChat());
 el.btnChatTitleArea.addEventListener('click', () => {
   if (selectedCatId) openRenameCategorySheet(selectedCatId);
@@ -1038,25 +1163,34 @@ el.btnChatMenu.addEventListener('click', () => {
   if (selectedCatId) openChatOverflowSheet(selectedCatId);
 });
 
-// Chat Messages: Like / Pass / Liked Message Menu + Long Press
+// Inline Left-Pass & Right-Like Symbol Controls with Spring Animations
 el.chatMessages.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('[data-action="like"]');
   if (likeBtn && selectedCatId) {
+    if (likeBtn.dataset.busy) return;
+    likeBtn.dataset.busy = '1';
+    const catId = selectedCatId;
     const msgId = likeBtn.dataset.msgId;
-    const res = await store.likeMessage(selectedCatId, msgId);
-    if (res?.promotedCandidate) {
-      showToast('Yeni kategori oluşturuldu ve nabe eklendi');
-    }
+    likeBtn.classList.add('popping');
+    setTimeout(async () => {
+      justPromotedMsgId = msgId;
+      const res = await store.likeMessage(catId, msgId);
+      if (res?.promotedCandidate) {
+        showToast('Yeni kategori oluşturuldu ve nabe eklendi');
+      }
+    }, 170);
     return;
   }
 
   const passBtn = e.target.closest('[data-action="pass"]');
   if (passBtn && selectedCatId) {
+    if (passBtn.dataset.busy) return;
+    passBtn.dataset.busy = '1';
+    const catId = selectedCatId;
     const msgId = passBtn.dataset.msgId;
     const wrap = passBtn.closest('.msg-wrap');
-    if (wrap) wrap.classList.add('exiting');
+    if (wrap) wrap.classList.add('exiting-pass');
     setTimeout(async () => {
-      const catId = selectedCatId;
       const res = await store.passMessage(catId, msgId, 'passed');
       if (res?.categoryRemoved) {
         closeCategoryChat({ fromPopState: true });
@@ -1064,7 +1198,7 @@ el.chatMessages.addEventListener('click', async (e) => {
       } else {
         showToast('Geçmişe taşındı', res?.undo || null);
       }
-    }, 150);
+    }, 190);
     return;
   }
 
@@ -1074,7 +1208,7 @@ el.chatMessages.addEventListener('click', async (e) => {
   }
 });
 
-// Long-press on liked message bubbles (WhatsApp mobile feel)
+// Long-press on liked message bubbles
 el.chatMessages.addEventListener('pointerdown', (e) => {
   const bubble = e.target.closest('[data-liked-bubble]');
   if (!bubble || e.target.closest('button')) return;
@@ -1082,14 +1216,13 @@ el.chatMessages.addEventListener('pointerdown', (e) => {
   const msgId = bubble.dataset.likedBubble;
   longPressTimer = setTimeout(() => {
     if (selectedCatId) openLikedMessageSheet(selectedCatId, msgId);
-  }, 460);
+  }, 440);
 });
 
 ['pointerup', 'pointercancel', 'pointermove'].forEach((evt) => {
   el.chatMessages.addEventListener(evt, () => clearTimeout(longPressTimer));
 });
 
-// History Tab Rescue & Load More
 el.btnLoadMoreHistory.addEventListener('click', async () => {
   await store.loadHistoryNextMonth();
   renderHistoryList();
@@ -1120,7 +1253,6 @@ el.historyList.addEventListener('click', (e) => {
   });
 });
 
-// Requests Tab & FAB
 el.fabNewRequest.addEventListener('click', openNewRequestSheet);
 el.btnNewRequestInline.addEventListener('click', openNewRequestSheet);
 
@@ -1131,7 +1263,6 @@ el.requestList.addEventListener('click', async (e) => {
   showToast('İstek kuyruktan kaldırıldı');
 });
 
-// Setup Form (Token Connection)
 el.setupForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const token = el.setupTokenInput.value.trim();
@@ -1151,7 +1282,6 @@ el.setupForm.addEventListener('submit', async (e) => {
   }
 });
 
-// Android Back Button Support
 window.addEventListener('popstate', () => {
   if (!el.sheetBackdrop.classList.contains('hidden')) {
     closeSheet();
@@ -1162,7 +1292,6 @@ window.addEventListener('popstate', () => {
   }
 });
 
-// Keyboard Escape on Desktop
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!el.sheetBackdrop.classList.contains('hidden')) closeSheet();
