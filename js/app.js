@@ -3,7 +3,7 @@
  * Full-screen Back-button Settings • Official Dark Wallpaper • Neutral -> Green Like Button
  */
 
-import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=8';
+import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=14';
 import { WP_ICONS } from './themes.js?v=8';
 
 const store = new NabeStore();
@@ -15,9 +15,12 @@ let searchQuery = '';
 let selectedCatId = null;
 let settingsOpen = false;
 let requestOpen = false;
+let inputReaderOpen = false;
+let activeReaderInput = null;
 let starFilterOnly = false;
 let longPressTimer = null;
 let sheetCloseTimer = null;
+let copyResetTimer = null;
 
 // DOM Refs
 const el = {
@@ -33,12 +36,16 @@ const el = {
   navQueueBadge: document.getElementById('nav-queue-badge'),
 
   tabChats: document.getElementById('tab-chats'),
+  tabInputs: document.getElementById('tab-inputs'),
   tabHistory: document.getElementById('tab-history'),
   tabRequests: document.getElementById('tab-requests'),
   chatFilters: document.getElementById('chat-filters'),
   countUnreadChip: document.getElementById('count-unread-chip'),
   filterStarIcon: document.getElementById('filter-star-icon'),
   chatList: document.getElementById('chat-list'),
+  inputsList: document.getElementById('inputs-list'),
+  inputsSummary: document.getElementById('inputs-summary'),
+  btnLoadMoreInputs: document.getElementById('btn-load-more-inputs'),
   historyList: document.getElementById('history-list'),
   historySummary: document.getElementById('history-summary'),
   btnLoadMoreHistory: document.getElementById('btn-load-more-history'),
@@ -64,6 +71,12 @@ const el = {
   requestScreen: document.getElementById('request-screen'),
   btnRequestBack: document.getElementById('btn-request-back'),
   requestBody: document.getElementById('request-body'),
+
+  inputReaderScreen: document.getElementById('input-reader-screen'),
+  btnInputReaderBack: document.getElementById('btn-input-reader-back'),
+  inputReaderTitle: document.getElementById('input-reader-title'),
+  btnInputCopy: document.getElementById('btn-input-copy'),
+  inputReaderBody: document.getElementById('input-reader-body'),
 
   setupOverlay: document.getElementById('setup-overlay'),
   setupForm: document.getElementById('setup-form'),
@@ -267,6 +280,7 @@ function renderAll() {
   renderSyncStatus();
   renderBadges();
   renderChatList();
+  if (activeTab === 'inputs') renderInputsList();
   if (activeTab === 'history') renderHistoryList();
   if (activeTab === 'requests') renderRequestList();
   if (selectedCatId) renderActiveChat();
@@ -491,6 +505,146 @@ function renderActiveChat({ scrollToNew = false } = {}) {
     }
   } else {
     el.chatMessages.scrollTop = prevScroll;
+  }
+}
+
+const COPY_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const CHECK_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function formatInputDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function getInputSourceLabel(item) {
+  if (item.title) return item.title;
+  if (item.sourceKind === 'queue') return 'İstek';
+  if (item.sourceKind === 'source') return 'Zamanlı Kaynak';
+  return 'Girdi';
+}
+
+function renderInputsList() {
+  const q = trNorm(searchQuery);
+  let items = store.getAllLoadedInputs();
+  if (q && activeTab === 'inputs') {
+    items = items.filter((i) => {
+      if (trNorm(i.seed).includes(q) || trNorm(i.title).includes(q)) return true;
+      return (i.categories || []).some((c) => trNorm(c.name).includes(q));
+    });
+  }
+
+  el.inputsSummary.textContent =
+    items.length > 0 ? `${items.length} girdi` : 'Üretilen nabelerin girdileri burada yer alır';
+
+  const hasMoreMonths = store.loadedInputMonths < store.inputsIndex.length;
+  el.btnLoadMoreInputs.classList.toggle('hidden', !hasMoreMonths);
+
+  if (items.length === 0) {
+    el.inputsList.innerHTML = `
+      <div class="empty-state">
+        <h3>Henüz girdi yok</h3>
+        <p>Nabeler üretildikçe kaynak girdileri burada rahatça okuyabileceğiniz şekilde birikir.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.inputsList.innerHTML = items
+    .map((item) => {
+      const label = getInputSourceLabel(item);
+      const countText = item.generatedCount ? `${item.generatedCount} nabe` : 'Üretildi';
+      return `
+        <button type="button" class="input-card" data-input-id="${esc(item.id)}">
+          <div class="input-card-top">
+            <span class="input-source-tag">${esc(label)}</span>
+            <span class="input-card-date">${esc(formatListDate(item.createdAt))}</span>
+          </div>
+          <div class="input-card-text">${esc(item.seed)}</div>
+          <div class="input-card-foot">
+            <span>${esc(countText)}</span>
+            <span class="input-read-more">Oku ›</span>
+          </div>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function openInputReader(item, { pushHistory = true } = {}) {
+  if (!item) return;
+  activeReaderInput = item;
+  inputReaderOpen = true;
+
+  el.inputReaderTitle.textContent = getInputSourceLabel(item);
+  clearTimeout(copyResetTimer);
+  el.btnInputCopy.innerHTML = COPY_SVG;
+  el.btnInputCopy.style.color = '';
+
+  const dateText = formatInputDate(item.createdAt);
+  const cats = Array.isArray(item.categories) ? item.categories : [];
+
+  const metaParts = [];
+  if (dateText) metaParts.push(`<span>${esc(dateText)}</span>`);
+  if (item.generatedCount) {
+    metaParts.push(`<span class="input-reader-badge">${item.generatedCount} nabe üretildi</span>`);
+  }
+
+  let catsHtml = '';
+  if (cats.length > 0) {
+    const chips = cats
+      .map((c) => {
+        const liveCat = store.getCategory(c.id);
+        if (liveCat) {
+          return `
+            <button type="button" class="input-cat-chip" data-open-cat="${esc(liveCat.id)}">
+              <span>${esc(liveCat.name)}</span>
+              <span class="liked-mini">${liveCat.unreadCount ? `${liveCat.unreadCount} yeni` : `${liveCat.likedCount || 0}`}</span>
+            </button>
+          `;
+        }
+        return `
+          <div class="input-cat-chip inactive">
+            <span>${esc(c.name)}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    catsHtml = `
+      <div class="input-reader-cats">
+        <span class="input-reader-cats-label">Bu Girdiden Doğan Kategoriler</span>
+        <div class="input-cat-list">${chips}</div>
+      </div>
+    `;
+  }
+
+  el.inputReaderBody.innerHTML = `
+    ${metaParts.length > 0 ? `<div class="input-reader-meta">${metaParts.join('')}</div>` : ''}
+    <article class="input-reader-text">${esc(item.seed)}</article>
+    ${catsHtml}
+  `;
+
+  el.inputReaderBody.scrollTop = 0;
+  el.inputReaderScreen.classList.remove('hidden');
+
+  if (pushHistory) {
+    history.pushState({ nabeInputReader: item.id }, '');
+  }
+}
+
+function closeInputReader({ fromPopState = false } = {}) {
+  if (!inputReaderOpen) return;
+  inputReaderOpen = false;
+  activeReaderInput = null;
+  clearTimeout(copyResetTimer);
+  el.inputReaderScreen.classList.add('hidden');
+  el.inputReaderBody.innerHTML = '';
+  if (!fromPopState && history.state?.nabeInputReader) {
+    history.back();
   }
 }
 
@@ -935,19 +1089,64 @@ el.navItems.forEach((btn) => {
 
     el.navItems.forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
     el.tabChats.classList.toggle('active', tab === 'chats');
+    el.tabInputs.classList.toggle('active', tab === 'inputs');
     el.tabHistory.classList.toggle('active', tab === 'history');
     el.tabRequests.classList.toggle('active', tab === 'requests');
     el.fabNewRequest.classList.toggle('hidden', tab !== 'chats');
 
     if (tab === 'chats') el.brandTitle.textContent = 'Nabe';
+    else if (tab === 'inputs') el.brandTitle.textContent = 'Girdiler';
     else if (tab === 'history') el.brandTitle.textContent = 'Geçmiş';
     else el.brandTitle.textContent = 'İstekler';
 
+    if (tab === 'inputs' && store.loadedInputMonths === 0 && store.inputsIndex.length > 0) {
+      await store.loadInputsNextMonth();
+    }
     if (tab === 'history' && store.loadedHistoryMonths === 0 && store.historyIndex.length > 0) {
       await store.loadHistoryNextMonth();
     }
     renderAll();
   });
+});
+
+el.btnLoadMoreInputs.addEventListener('click', async () => {
+  await store.loadInputsNextMonth();
+  renderInputsList();
+});
+
+el.inputsList.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-input-id]');
+  if (!card) return;
+  const id = card.dataset.inputId;
+  const item = store.getAllLoadedInputs().find((i) => i.id === id);
+  if (item) openInputReader(item);
+});
+
+el.btnInputReaderBack.addEventListener('click', () => closeInputReader());
+
+el.btnInputCopy.addEventListener('click', async () => {
+  if (!activeReaderInput?.seed) return;
+  try {
+    await navigator.clipboard.writeText(activeReaderInput.seed);
+    clearTimeout(copyResetTimer);
+    el.btnInputCopy.innerHTML = CHECK_SVG;
+    el.btnInputCopy.style.color = 'var(--wp-green)';
+    copyResetTimer = setTimeout(() => {
+      el.btnInputCopy.innerHTML = COPY_SVG;
+      el.btnInputCopy.style.color = '';
+    }, 1200);
+  } catch {
+    // ignore clipboard errors
+  }
+});
+
+el.inputReaderBody.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-open-cat]');
+  if (!chip) return;
+  const catId = chip.dataset.openCat;
+  if (!store.getCategory(catId)) return;
+  closeInputReader({ fromPopState: true });
+  openCategoryChat(catId);
 });
 
 el.chatFilters.addEventListener('click', (e) => {
@@ -1100,6 +1299,10 @@ window.addEventListener('popstate', () => {
     closeSheet();
     return;
   }
+  if (inputReaderOpen) {
+    closeInputReader({ fromPopState: true });
+    return;
+  }
   if (requestOpen) {
     closeNewRequestScreen({ fromPopState: true });
     return;
@@ -1116,6 +1319,7 @@ window.addEventListener('popstate', () => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!el.sheetBackdrop.classList.contains('hidden')) closeSheet();
+    else if (inputReaderOpen) closeInputReader();
     else if (requestOpen) closeNewRequestScreen();
     else if (settingsOpen) closeSettingsScreen();
   }

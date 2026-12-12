@@ -1029,6 +1029,175 @@ a {
 }
 
 /* ==========================================================================
+   Girdiler Tab Cards & Full-Screen Calm Reading View
+   ========================================================================== */
+.input-card {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 9px 14px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  text-align: left;
+}
+
+.input-card:active {
+  background: var(--bg-hover);
+}
+
+.input-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.input-source-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wp-green);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input-card-date {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.input-card-text {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-line;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.input-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.input-read-more {
+  color: var(--wp-green);
+  font-weight: 600;
+}
+
+.reader-header-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input-reader-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 20px calc(44px + var(--safe-bottom));
+}
+
+.input-reader-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.input-reader-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--wp-chip-active-bg);
+  color: var(--wp-chip-active-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.input-reader-text {
+  font-size: 17.5px;
+  line-height: 1.82;
+  color: #EDF1F3;
+  white-space: pre-line;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  letter-spacing: 0.005em;
+}
+
+.input-reader-cats {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input-reader-cats-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.input-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.input-cat-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.input-cat-chip:active {
+  background: var(--bg-hover);
+}
+
+.input-cat-chip .liked-mini {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.input-cat-chip.inactive {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ==========================================================================
    History & Requests Cards
    ========================================================================== */
 .history-card,

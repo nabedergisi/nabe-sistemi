@@ -4,7 +4,7 @@
 
 import { idbGet, idbSet, idbDelete } from './db.js';
 import { GitHubClient, DEFAULT_OWNER, DEFAULT_REPO } from './github.js';
-import { createDemoSnapshot } from './demo.js';
+import { createDemoSnapshot } from './demo.js?v=14';
 
 const TOKEN_KEY = 'nabe_gh_token_v1';
 const CALM_HUES = [152, 168, 185, 205, 32, 22, 44, 138, 195, 14, 120, 175];
@@ -72,6 +72,10 @@ export class NabeStore {
     this.historyIndex = [];
     this.historyMonths = new Map();
     this.loadedHistoryMonths = 0;
+
+    this.inputsIndex = [];
+    this.inputsMonths = new Map();
+    this.loadedInputMonths = 0;
 
     this.queue = {
       version: 1,
@@ -142,6 +146,13 @@ export class NabeStore {
         this.historyMonths.set(m, data);
       }
       this.loadedHistoryMonths = this.historyIndex.length;
+
+      this.inputsIndex = snap.inputsIndex?.months || [];
+      for (const [m, data] of Object.entries(snap.inputsMonths || {})) {
+        this.inputsMonths.set(m, data);
+      }
+      this.loadedInputMonths = this.inputsIndex.length;
+
       this.queue = snap.queue;
       this.syncState = 'idle';
       this.emit();
@@ -159,6 +170,11 @@ export class NabeStore {
     const cachedHistIdx = await idbGet('history_index', null);
     if (cachedHistIdx && Array.isArray(cachedHistIdx.months)) {
       this.historyIndex = cachedHistIdx.months;
+    }
+
+    const cachedInputsIdx = await idbGet('inputs_index', null);
+    if (cachedInputsIdx && Array.isArray(cachedInputsIdx.months)) {
+      this.inputsIndex = cachedInputsIdx.months;
     }
 
     const savedOps = await idbGet('pending_ops', []);
@@ -190,7 +206,7 @@ export class NabeStore {
     this.emit();
 
     try {
-      const [catsRes, queueRes, histIdxRes] = await Promise.all([
+      const [catsRes, queueRes, histIdxRes, inputsIdxRes] = await Promise.all([
         this.gh.getJson('data/categories.json', { version: 1, categories: [] }),
         this.gh.getJson('data/queue.json', {
           version: 1,
@@ -198,7 +214,8 @@ export class NabeStore {
           defaultCount: DEFAULT_COUNT,
           items: []
         }),
-        this.gh.getJson('data/history/index.json', { months: [] })
+        this.gh.getJson('data/history/index.json', { months: [] }),
+        this.gh.getJson('data/inputs/index.json', { months: [] })
       ]);
 
       this.categories = Array.isArray(catsRes.data?.categories) ? catsRes.data.categories : [];
@@ -211,12 +228,29 @@ export class NabeStore {
       this.historyIndex = Array.isArray(histIdxRes.data?.months)
         ? [...histIdxRes.data.months].sort().reverse()
         : [];
+      this.inputsIndex = Array.isArray(inputsIdxRes.data?.months)
+        ? [...inputsIdxRes.data.months].sort().reverse()
+        : [];
 
       await Promise.all([
         idbSet('categories', { version: 1, updatedAt: new Date().toISOString(), categories: this.categories }),
         idbSet('queue', this.queue),
-        idbSet('history_index', { months: this.historyIndex })
+        idbSet('history_index', { months: this.historyIndex }),
+        idbSet('inputs_index', { months: this.inputsIndex })
       ]);
+
+      // Refresh latest loaded inputs month if user has opened Girdiler tab
+      if (this.loadedInputMonths > 0 && this.inputsIndex.length > 0) {
+        const latestMonth = this.inputsIndex[0];
+        try {
+          const mRes = await this.gh.getJson(`data/inputs/${latestMonth}.json`, { month: latestMonth, items: [] });
+          const payload = mRes.data || { month: latestMonth, items: [] };
+          this.inputsMonths.set(latestMonth, payload);
+          await idbSet(`inputs_${latestMonth}`, payload);
+        } catch {
+          // Keep cached month
+        }
+      }
 
       // Invalidate cached open chats on full refresh so newly arrived messages load cleanly
       this.syncState = this.pendingOps.length > 0 ? 'pending' : 'idle';
@@ -308,6 +342,71 @@ export class NabeStore {
       }
     }
     out.sort((a, b) => String(b.dismissedAt || '').localeCompare(String(a.dismissedAt || '')));
+    return out;
+  }
+
+  async loadInputsNextMonth() {
+    if (this.isDemo) return;
+    if (this.loadedInputMonths >= this.inputsIndex.length) return;
+    const month = this.inputsIndex[this.loadedInputMonths];
+    this.loadedInputMonths++;
+
+    const cached = await idbGet(`inputs_${month}`, null);
+    if (cached) {
+      this.inputsMonths.set(month, cached);
+      this.emit();
+    }
+
+    if (navigator.onLine && this.token) {
+      try {
+        const res = await this.gh.getJson(`data/inputs/${month}.json`, { month, items: [] });
+        const payload = res.data || { month, items: [] };
+        this.inputsMonths.set(month, payload);
+        await idbSet(`inputs_${month}`, payload);
+        this.emit();
+      } catch {
+        // Keep cached
+      }
+    }
+  }
+
+  getAllLoadedInputs() {
+    const out = [];
+    const seenIds = new Set();
+    const seenSeeds = new Set();
+
+    for (const m of this.inputsIndex) {
+      const bucket = this.inputsMonths.get(m);
+      if (bucket && Array.isArray(bucket.items)) {
+        for (const item of bucket.items) {
+          if (!item || !item.seed) continue;
+          if (item.id && seenIds.has(item.id)) continue;
+          if (item.id) seenIds.add(item.id);
+          seenSeeds.add(trNorm(item.seed));
+          out.push({ ...item, _month: m });
+        }
+      }
+    }
+
+    // Also include completed queue requests that predate data/inputs/ archiving
+    for (const q of this.queue.items || []) {
+      if (q.status !== 'done' || !q.seed) continue;
+      const norm = trNorm(q.seed);
+      if (seenSeeds.has(norm)) continue;
+      seenSeeds.add(norm);
+      out.push({
+        id: `q_${q.id}`,
+        batchId: null,
+        title: null,
+        seed: q.seed,
+        generatedCount: q.generatedCount || q.count || null,
+        categories: [],
+        sourceKind: 'queue',
+        createdAt: q.processedAt || q.createdAt || ''
+      });
+    }
+
+    out.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     return out;
   }
 

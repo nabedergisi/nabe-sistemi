@@ -199,5 +199,41 @@ export function createDemoSnapshot() {
     ]
   };
 
-  return { categories, chats, historyIndex, historyMonths, queue };
+  const inputsIndex = { months: [monthKey] };
+  const inputsMonths = {
+    [monthKey]: {
+      month: monthKey,
+      items: [
+        {
+          id: 'inp_demo_1',
+          batchId: 'b3',
+          title: 'Riyâzü’s-Sâlihîn · Gece İbadeti ve Sükût',
+          seed:
+            'Ebû Hüreyre (r.a.) rivayet ediyor: Resûlullah (s.a.v.) şöyle buyurdu:\n\n“Rabbimiz her gecenin son üçte biri kaldığında dünya semasına rahmetiyle tecelli eder ve şöyle buyurur: Bana dua eden yok mu, duasını kabul edeyim! Benden isteyen yok mu, ona vereyim! Benden bağışlanma dileyen yok mu, onu bağışlayayım!”\n\nGecenin sessizliği insanın kendi içindeki gürültüyü susturduğu andır; dilin yorulduğu yerde kalbin ince kırılışı başlar.',
+          generatedCount: 20,
+          categories: [
+            { id: 'cat_demo_1', name: 'Gece teheccüdünde kalbe düşen sükût kırılması' },
+            { id: 'cat_demo_2', name: 'Söylenmemiş sözün boğazda taşlaşan ağırlığı' }
+          ],
+          sourceKind: 'source',
+          createdAt: iso(15)
+        },
+        {
+          id: 'inp_demo_2',
+          batchId: 'b2',
+          title: 'İkindi Vakti ve Fânilik Üzerine',
+          seed:
+            '“Dünyada bir garip yahut bir yolcu gibi ol.” (Buhârî, Rikâk 3)\n\nİbn Ömer (r.a.) derdi ki: “Akşama ulaştığında sabahı bekleme, sabaha ulaştığında da akşamı bekleme. Sağlıklı iken hastalığın için, hayatta iken de ölümün için hazırlık yap.”',
+          generatedCount: 20,
+          categories: [
+            { id: 'cat_demo_3', name: 'İkindi gölgelerinin uzarken hatırlattığı fânilik' }
+          ],
+          sourceKind: 'direct',
+          createdAt: iso(430)
+        }
+      ]
+    }
+  };
+
+  return { categories, chats, historyIndex, historyMonths, inputsIndex, inputsMonths, queue };
 }
