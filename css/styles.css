@@ -1,105 +1,45 @@
 /* ==========================================================================
-   Nabe Sistemi — Authentic Classic WhatsApp (Light & Dark)
-   Zero profile pictures • Custom Thumbs-Up & Cross SVGs • Silky Fluid Motion
-   Swipe-down bottom sheets • Strictly zero blue tap highlight / focus frames
+   Nabe Sistemi — Pixel-Authentic Android WhatsApp (Dark Default + Light)
+   Instant Chat Open/Close • Zero Profile Pics • Zero Nabe Timestamps
+   Zero Undo Toast • Custom Thumbs-Up & Cross SVGs • Swipe-Down Sheets
+   Strictly Zero Blue Tap Highlight / Focus Frames
    ========================================================================== */
 
 :root {
-  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-poetic: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-ui: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-poetic: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-poetic-weight: 400;
-  --font-poetic-size: 15.5px;
+  --font-poetic-size: 16px;
 
-  /* Classic WhatsApp Light Mode (Default) */
-  --wp-header-bg: #075E54;
-  --wp-header-text: #FFFFFF;
-  --wp-header-muted: rgba(255, 255, 255, 0.72);
-  --wp-tab-indicator: #FFFFFF;
-  --wp-tab-badge-bg: #FFFFFF;
-  --wp-tab-badge-ink: #075E54;
-
-  --bg-app: #FFFFFF;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #F0F2F5;
-  --bg-hover: #F5F6F6;
-  --bg-input: #F0F2F5;
-
-  --wp-canvas-bg: #ECE5DD;
-  --wp-bubble-in: #FFFFFF;
-  --wp-bubble-out: #DCF8C6;
-  --wp-bubble-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
-  --wp-date-pill-bg: rgba(225, 245, 254, 0.92);
-  --wp-date-pill-text: #54656F;
-
-  --wp-green: #25D366;
-  --wp-green-dark: #128C7E;
-  --wp-green-ink: #FFFFFF;
-  --wp-tick-blue: #34B7F1;
-
-  --accent: #075E54;
-  --accent-soft: rgba(7, 94, 84, 0.10);
-  --accent-text: #075E54;
-  --star: #D49B1A;
-  --star-soft: rgba(212, 155, 26, 0.14);
-  --danger: #D93025;
-  --danger-soft: rgba(217, 48, 37, 0.10);
-
-  --text-primary: #111B21;
-  --text-secondary: #54656F;
-  --text-muted: #667781;
-
-  --border-subtle: #E9EDEF;
-  --border-strong: #D1D7DB;
-
-  --toast-bg: #202C33;
-  --toast-text: #E9EDEF;
-  --toast-undo: #25D366;
-  --shadow-sheet: 0 -8px 34px rgba(11, 20, 26, 0.22);
-
-  /* Delicate Classic WhatsApp line-art doodle tile (Light) */
-  --wp-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%238c7f6f' stroke-width='1.15' stroke-opacity='0.16' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 30h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H33l-9 7V36a6 6 0 0 1 6-6Z'/%3E%3Ccircle cx='115' cy='38' r='11'/%3E%3Cpath d='M110 38h10M115 33v10'/%3E%3Cpath d='M174 26l14 4-4 14-14-4z'/%3E%3Cpath d='M36 106c6-10 18-10 24 0-6 10-18 10-24 0Z'/%3E%3Cpath d='M104 94h22v26l-11-7-11 7z'/%3E%3Cpath d='M172 96a13 13 0 1 0 12 18 10 10 0 1 1-12-18Z'/%3E%3Cpath d='M28 172l9-18 9 18-14-11h18z'/%3E%3Cpath d='M98 168h28a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-17l-7 6v-6h-4a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M170 164c4-6 14-6 18 0M167 175h24M173 184h12'/%3E%3Ccircle cx='72' cy='68' r='3'/%3E%3Ccircle cx='152' cy='66' r='2.5'/%3E%3Ccircle cx='70' cy='142' r='2.5'/%3E%3Ccircle cx='148' cy='144' r='3'/%3E%3C/g%3E%3C/svg%3E");
-
-  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
-
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* ==========================================================================
-   Classic WhatsApp Dark Mode
-   ========================================================================== */
-html[data-theme="wp-dark"] {
-  --wp-header-bg: #1F2C34;
-  --wp-header-text: #E9EDEF;
-  --wp-header-muted: #8696A0;
-  --wp-tab-indicator: #00A884;
-  --wp-tab-badge-bg: #00A884;
-  --wp-tab-badge-ink: #111B21;
-
-  --bg-app: #111B21;
-  --bg-surface: #1F2C34;
-  --bg-elevated: #233138;
-  --bg-hover: #202C33;
-  --bg-input: #2A3942;
+  /* Authentic Android WhatsApp Dark Mode (Default — exact colors from Android WP) */
+  --bg-app: #0B141A;
+  --bg-header: #0B141A;
+  --bg-surface: #131C21;
+  --bg-elevated: #1F2C34;
+  --bg-hover: #142027;
+  --bg-search: #232B2F;
+  --bg-input: #232E35;
 
   --wp-canvas-bg: #0B141A;
-  --wp-bubble-in: #202C33;
-  --wp-bubble-out: #005C4B;
-  --wp-bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.32);
-  --wp-date-pill-bg: #182229;
-  --wp-date-pill-text: #8696A0;
+  --wp-bubble-in: #1F2C34;
+  --wp-bubble-out: #144D37;
+  --wp-bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.28);
+  --wp-pill-bg: #182229;
+  --wp-pill-text: #8696A0;
 
-  --wp-green: #00A884;
-  --wp-green-dark: #008069;
-  --wp-green-ink: #111B21;
-  --wp-tick-blue: #53BDEB;
+  --wp-green: #21C063;
+  --wp-green-ink: #0B141A;
+  --wp-nav-pill: #103529;
+  --wp-nav-active-icon: #D9FDD3;
+  --wp-chip-bg: #1B2428;
+  --wp-chip-active-bg: #103529;
+  --wp-chip-active-text: #D9FDD3;
 
-  --accent: #00A884;
-  --accent-soft: rgba(0, 168, 132, 0.16);
-  --accent-text: #00A884;
+  --accent: #21C063;
+  --accent-soft: rgba(33, 192, 99, 0.14);
+  --accent-text: #21C063;
   --star: #F4C44E;
-  --star-soft: rgba(244, 196, 78, 0.16);
+  --star-soft: rgba(244, 196, 78, 0.14);
   --danger: #F15C6D;
   --danger-soft: rgba(241, 92, 109, 0.14);
 
@@ -107,15 +47,65 @@ html[data-theme="wp-dark"] {
   --text-secondary: #8696A0;
   --text-muted: #8696A0;
 
-  --border-subtle: rgba(134, 150, 160, 0.15);
-  --border-strong: rgba(134, 150, 160, 0.28);
+  --border-subtle: rgba(233, 237, 239, 0.07);
+  --border-strong: rgba(233, 237, 239, 0.16);
 
-  --toast-bg: #233138;
-  --toast-text: #E9EDEF;
-  --toast-undo: #00A884;
-  --shadow-sheet: 0 -10px 38px rgba(0, 0, 0, 0.58);
+  --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.62);
 
-  --wp-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%238696A0' stroke-width='1.15' stroke-opacity='0.075' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 30h24a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H33l-9 7V36a6 6 0 0 1 6-6Z'/%3E%3Ccircle cx='115' cy='38' r='11'/%3E%3Cpath d='M110 38h10M115 33v10'/%3E%3Cpath d='M174 26l14 4-4 14-14-4z'/%3E%3Cpath d='M36 106c6-10 18-10 24 0-6 10-18 10-24 0Z'/%3E%3Cpath d='M104 94h22v26l-11-7-11 7z'/%3E%3Cpath d='M172 96a13 13 0 1 0 12 18 10 10 0 1 1-12-18Z'/%3E%3Cpath d='M28 172l9-18 9 18-14-11h18z'/%3E%3Cpath d='M98 168h28a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-17l-7 6v-6h-4a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M170 164c4-6 14-6 18 0M167 175h24M173 184h12'/%3E%3Ccircle cx='72' cy='68' r='3'/%3E%3Ccircle cx='152' cy='66' r='2.5'/%3E%3Ccircle cx='70' cy='142' r='2.5'/%3E%3Ccircle cx='148' cy='144' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  /* Authentic dense subtle WhatsApp Dark doodle wallpaper */
+  --wp-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%238696A0' stroke-width='1.1' stroke-opacity='0.085' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 22h26a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H25l-9 7V28a6 6 0 0 1 6-6Z'/%3E%3Cpath d='M23 32h12M23 38h8'/%3E%3Ccircle cx='86' cy='30' r='12'/%3E%3Cpath d='M81 27h.01M91 27h.01M81 34c2.5 2.5 7.5 2.5 10 0'/%3E%3Cpath d='M132 18l16 5-5 16-16-5z'/%3E%3Cpath d='M184 22c6-6 18-6 24 0s6 18 0 24-18 6-24 0-6-18 0-24Z'/%3E%3Cpath d='M196 18v28M182 34h28'/%3E%3Cpath d='M26 84l8-15 8 15-13-9h16z'/%3E%3Crect x='74' y='74' width='28' height='20' rx='5'/%3E%3Cpath d='M79 81h18M79 87h11'/%3E%3Cpath d='M136 74a13 13 0 1 0 12 19 10 10 0 1 1-12-19Z'/%3E%3Cpath d='M188 76h22v26l-11-7-11 7z'/%3E%3Ccircle cx='34' cy='138' r='13'/%3E%3Cpath d='M34 131v7l5 3'/%3E%3Cpath d='M84 128c5-8 17-8 22 0-5 8-17 8-22 0Z'/%3E%3Ccircle cx='95' cy='128' r='3'/%3E%3Cpath d='M140 126l14 8-14 8z'/%3E%3Cpath d='M186 132h28a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-17l-7 6v-6h-4a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M20 192c4-8 16-8 20 0M17 204h26M23 212h14'/%3E%3Cpath d='M78 188l18-6-6 18-4-8z'/%3E%3Crect x='132' y='184' width='24' height='26' rx='4'/%3E%3Cpath d='M138 192h12M138 198h12M138 204h7'/%3E%3Ccircle cx='198' cy='198' r='12'/%3E%3Cpath d='M193 198l3.5 3.5 6.5-7'/%3E%3Ccircle cx='58' cy='58' r='2.5'/%3E%3Ccircle cx='116' cy='54' r='2'/%3E%3Ccircle cx='168' cy='58' r='2.5'/%3E%3Ccircle cx='60' cy='112' r='2'/%3E%3Ccircle cx='122' cy='112' r='2.5'/%3E%3Ccircle cx='168' cy='166' r='2.5'/%3E%3Ccircle cx='58' cy='170' r='2'/%3E%3Ccircle cx='114' cy='168' r='2'/%3E%3C/g%3E%3C/svg%3E");
+
+  --ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 68px;
+}
+
+/* ==========================================================================
+   Authentic Modern Android WhatsApp Light Mode
+   ========================================================================== */
+html[data-theme="wp-light"] {
+  --bg-app: #FFFFFF;
+  --bg-header: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F0F2F5;
+  --bg-hover: #F5F6F6;
+  --bg-search: #F0F2F5;
+  --bg-input: #F0F2F5;
+
+  --wp-canvas-bg: #EFEAE2;
+  --wp-bubble-in: #FFFFFF;
+  --wp-bubble-out: #D9FDD3;
+  --wp-bubble-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --wp-pill-bg: #FFFFFF;
+  --wp-pill-text: #54656F;
+
+  --wp-green: #1DAA61;
+  --wp-green-ink: #FFFFFF;
+  --wp-nav-pill: #D8FDD2;
+  --wp-nav-active-icon: #0A532C;
+  --wp-chip-bg: #F0F2F5;
+  --wp-chip-active-bg: #D8FDD2;
+  --wp-chip-active-text: #0A532C;
+
+  --accent: #1DAA61;
+  --accent-soft: rgba(29, 170, 97, 0.12);
+  --accent-text: #15804A;
+  --star: #C98F14;
+  --star-soft: rgba(201, 143, 20, 0.14);
+  --danger: #D93025;
+  --danger-soft: rgba(217, 48, 37, 0.10);
+
+  --text-primary: #111B21;
+  --text-secondary: #54656F;
+  --text-muted: #667781;
+
+  --border-subtle: rgba(17, 27, 33, 0.08);
+  --border-strong: rgba(17, 27, 33, 0.16);
+
+  --shadow-sheet: 0 -8px 34px rgba(11, 20, 26, 0.18);
+
+  --wp-wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%238c7f6f' stroke-width='1.1' stroke-opacity='0.14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 22h26a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H25l-9 7V28a6 6 0 0 1 6-6Z'/%3E%3Cpath d='M23 32h12M23 38h8'/%3E%3Ccircle cx='86' cy='30' r='12'/%3E%3Cpath d='M81 27h.01M91 27h.01M81 34c2.5 2.5 7.5 2.5 10 0'/%3E%3Cpath d='M132 18l16 5-5 16-16-5z'/%3E%3Cpath d='M184 22c6-6 18-6 24 0s6 18 0 24-18 6-24 0-6-18 0-24Z'/%3E%3Cpath d='M196 18v28M182 34h28'/%3E%3Cpath d='M26 84l8-15 8 15-13-9h16z'/%3E%3Crect x='74' y='74' width='28' height='20' rx='5'/%3E%3Cpath d='M79 81h18M79 87h11'/%3E%3Cpath d='M136 74a13 13 0 1 0 12 19 10 10 0 1 1-12-19Z'/%3E%3Cpath d='M188 76h22v26l-11-7-11 7z'/%3E%3Ccircle cx='34' cy='138' r='13'/%3E%3Cpath d='M34 131v7l5 3'/%3E%3Cpath d='M84 128c5-8 17-8 22 0-5 8-17 8-22 0Z'/%3E%3Ccircle cx='95' cy='128' r='3'/%3E%3Cpath d='M140 126l14 8-14 8z'/%3E%3Cpath d='M186 132h28a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-17l-7 6v-6h-4a5 5 0 0 1-5-5v-10a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M20 192c4-8 16-8 20 0M17 204h26M23 212h14'/%3E%3Cpath d='M78 188l18-6-6 18-4-8z'/%3E%3Crect x='132' y='184' width='24' height='26' rx='4'/%3E%3Cpath d='M138 192h12M138 198h12M138 204h7'/%3E%3Ccircle cx='198' cy='198' r='12'/%3E%3Cpath d='M193 198l3.5 3.5 6.5-7'/%3E%3Ccircle cx='58' cy='58' r='2.5'/%3E%3Ccircle cx='116' cy='54' r='2'/%3E%3Ccircle cx='168' cy='58' r='2.5'/%3E%3Ccircle cx='60' cy='112' r='2'/%3E%3Ccircle cx='122' cy='112' r='2.5'/%3E%3Ccircle cx='168' cy='166' r='2.5'/%3E%3Ccircle cx='58' cy='170' r='2'/%3E%3Ccircle cx='114' cy='168' r='2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ==========================================================================
@@ -153,13 +143,12 @@ body {
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: 15px;
-  line-height: 1.42;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color 300ms var(--ease-soft), color 300ms var(--ease-soft);
 }
 
 button,
@@ -188,13 +177,9 @@ textarea {
 }
 
 a {
-  color: var(--wp-green-dark);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-html[data-theme="wp-dark"] a {
-  color: var(--wp-green);
 }
 
 .hidden {
@@ -202,7 +187,7 @@ html[data-theme="wp-dark"] a {
 }
 
 /* ==========================================================================
-   App Layout — Silky Unhurried Slide Navigation & Desktop WhatsApp Web Split
+   App Layout — INSTANT WhatsApp Open/Close on Mobile (ZERO Slide Animation)
    ========================================================================== */
 .app-shell {
   position: relative;
@@ -222,30 +207,19 @@ html[data-theme="wp-dark"] a {
   height: 100%;
   background: var(--bg-app);
   z-index: 1;
-  transition: transform 400ms var(--ease-fluid), opacity 380ms var(--ease-fluid);
-  will-change: transform, opacity;
-}
-
-.app-shell.chat-open .main-pane {
-  transform: translate3d(-22%, 0, 0);
-  opacity: 0.72;
 }
 
 .chat-pane {
   position: fixed;
   inset: 0;
-  display: flex;
+  display: none;
   flex-direction: column;
   background: var(--wp-canvas-bg);
   z-index: 20;
-  transform: translate3d(100%, 0, 0);
-  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.24);
-  transition: transform 400ms var(--ease-fluid);
-  will-change: transform;
 }
 
 .app-shell.chat-open .chat-pane {
-  transform: translate3d(0, 0, 0);
+  display: flex;
 }
 
 .chat-empty-desktop {
@@ -254,21 +228,18 @@ html[data-theme="wp-dark"] a {
 
 @media (min-width: 860px) {
   .main-pane {
-    width: 400px;
+    width: 396px;
     min-width: 340px;
-    max-width: 430px;
+    max-width: 420px;
     border-right: 1px solid var(--border-subtle);
     flex-shrink: 0;
-    transform: none !important;
-    opacity: 1 !important;
   }
 
   .chat-pane {
     position: relative;
     inset: auto;
+    display: flex;
     flex: 1;
-    transform: none !important;
-    box-shadow: none;
     z-index: 1;
   }
 
@@ -281,7 +252,7 @@ html[data-theme="wp-dark"] a {
     padding: 32px;
     text-align: center;
     color: var(--text-secondary);
-    gap: 12px;
+    gap: 10px;
     background-color: var(--wp-canvas-bg);
     background-image: var(--wp-wallpaper);
   }
@@ -289,15 +260,14 @@ html[data-theme="wp-dark"] a {
   .chat-empty-desktop h2 {
     margin: 4px 0 0;
     font-size: 22px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-primary);
   }
 
   .chat-empty-desktop p {
     margin: 0;
-    max-width: 340px;
     font-size: 14px;
-    line-height: 1.55;
+    color: var(--text-secondary);
   }
 
   .back-btn {
@@ -306,84 +276,28 @@ html[data-theme="wp-dark"] a {
 }
 
 /* ==========================================================================
-   Classic WhatsApp AppBar (#075E54 / #1F2C34) + Top Tab Strip
+   Seamless Android WhatsApp Top Bar & Pill Search Bar
    ========================================================================== */
-.wp-appbar {
-  background: var(--wp-header-bg);
-  color: var(--wp-header-text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  flex-shrink: 0;
-  z-index: 5;
-  transition: background-color 300ms var(--ease-soft);
-}
-
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: calc(56px + var(--safe-top));
-  padding: var(--safe-top) 6px 0 16px;
-  gap: 8px;
-}
-
-.top-bar-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+  min-height: calc(54px + var(--safe-top));
+  padding: calc(var(--safe-top) + 4px) 6px 2px 16px;
+  background: var(--bg-header);
+  flex-shrink: 0;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--wp-header-text);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
-.sync-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--wp-header-text);
-  transition: transform 200ms var(--ease-fluid), background-color 200ms ease;
-}
-
-.sync-pill:active {
-  transform: scale(0.95);
-  background: rgba(255, 255, 255, 0.20);
-}
-
-.sync-dot {
-  width: 6.5px;
-  height: 6.5px;
-  border-radius: 50%;
-  background: #25D366;
-  flex-shrink: 0;
-}
-
-.sync-pill.syncing .sync-dot {
-  background: #F4C44E;
-  animation: pulseDot 1s ease-in-out infinite;
-}
-
-.sync-pill.offline .sync-dot,
-.sync-pill.pending .sync-dot {
-  background: #F4C44E;
-}
-
-.sync-pill.error .sync-dot {
-  background: #FF7373;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.75); }
+html[data-theme="wp-light"] .brand-title {
+  color: #1DAA61;
 }
 
 .top-bar-actions {
@@ -392,106 +306,108 @@ html[data-theme="wp-dark"] a {
   gap: 2px;
 }
 
-.top-bar-search {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 6px;
-  padding-right: 4px;
-  animation: softFadeSlide 280ms var(--ease-fluid);
-}
-
-.header-search-input {
-  flex: 1;
-  height: 38px;
-  padding: 0 6px;
-  font-size: 15.5px;
-  color: var(--wp-header-text);
-  caret-color: var(--wp-header-text);
-}
-
-.header-search-input::placeholder {
-  color: var(--wp-header-muted);
-}
-
 .icon-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  color: var(--wp-header-text);
-  transition: background-color 220ms ease, transform 220ms var(--ease-fluid);
+  color: var(--text-primary);
   flex-shrink: 0;
 }
 
 .icon-btn svg {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
 }
 
 .icon-btn:active {
-  background: rgba(255, 255, 255, 0.14);
-  transform: scale(0.92);
+  background: var(--bg-hover);
 }
 
 .icon-btn.active {
-  color: #FFE082;
+  color: var(--star);
 }
 
-/* Classic WhatsApp Top Tab Bar with Smooth Sliding Underline */
-.wp-tabs {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  height: 44px;
+.sync-icon-btn.syncing svg {
+  animation: spinSync 0.9s linear infinite;
 }
 
-.wp-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--wp-header-muted);
-  transition: color 260ms ease;
+@keyframes spinSync {
+  to { transform: rotate(360deg); }
 }
 
-.wp-tab.active {
-  color: var(--wp-header-text);
-}
-
-html[data-theme="wp-dark"] .wp-tab.active {
-  color: #00A884;
-}
-
-.wp-tab-badge {
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--wp-tab-badge-bg);
-  color: var(--wp-tab-badge-ink);
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wp-tab-indicator {
+.sync-indicator-dot {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 33.3333%;
-  height: 3px;
-  background: var(--wp-tab-indicator);
-  border-radius: 3px 3px 0 0;
-  transform: translate3d(0%, 0, 0);
-  transition: transform 340ms var(--ease-fluid), background-color 260ms ease;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.sync-icon-btn.pending .sync-indicator-dot,
+.sync-icon-btn.offline .sync-indicator-dot {
+  background: #F4C44E;
+}
+
+.sync-icon-btn.error .sync-indicator-dot {
+  background: var(--danger);
+}
+
+/* Always-visible Pill Search Bar ("Meta AI'a Sor veya Ara" style) */
+.wp-search-wrap {
+  padding: 6px 14px 8px;
+  background: var(--bg-app);
+  flex-shrink: 0;
+}
+
+.wp-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-search);
+}
+
+.wp-search-icon {
+  width: 19px;
+  height: 19px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.wp-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 15.5px;
+  color: var(--text-primary);
+  caret-color: var(--wp-green);
+}
+
+.wp-search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.wp-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+
+.wp-search-clear svg {
+  width: 17px;
+  height: 17px;
 }
 
 /* ==========================================================================
@@ -508,28 +424,16 @@ html[data-theme="wp-dark"] .wp-tab.active {
 
 .tab-view.active {
   display: flex;
-  animation: tabGlide 340ms var(--ease-fluid);
-}
-
-@keyframes tabGlide {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes softFadeSlide {
-  from { opacity: 0; transform: translate3d(10px, 0, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .filter-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 4px 14px 10px;
   overflow-x: auto;
   scrollbar-width: none;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 .filter-bar::-webkit-scrollbar {
@@ -540,23 +444,19 @@ html[data-theme="wp-dark"] .wp-tab.active {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 13px;
+  height: 32px;
+  padding: 0 13px;
   border-radius: 999px;
-  background: var(--bg-elevated);
+  background: var(--wp-chip-bg);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 240ms ease, color 240ms ease, transform 200ms var(--ease-fluid);
-}
-
-.filter-chip:active {
-  transform: scale(0.95);
 }
 
 .filter-chip.active {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--wp-chip-active-bg);
+  color: var(--wp-chip-active-text);
   font-weight: 600;
 }
 
@@ -573,42 +473,32 @@ html[data-theme="wp-dark"] .wp-tab.active {
 }
 
 .chip-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--wp-green);
-  color: var(--wp-green-ink);
 }
 
 .section-subbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 16px 10px;
   flex-shrink: 0;
   gap: 10px;
 }
 
 .subbar-note {
-  font-size: 12.5px;
-  color: var(--text-muted);
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .accent-pill-btn {
-  padding: 6px 13px;
+  padding: 7px 14px;
   border-radius: 999px;
-  background: var(--wp-green-dark);
-  color: #FFFFFF;
-  font-size: 12.5px;
+  background: var(--wp-green);
+  color: var(--wp-green-ink);
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: transform 200ms var(--ease-fluid);
-}
-
-.accent-pill-btn:active {
-  transform: scale(0.95);
 }
 
 .text-btn {
@@ -619,14 +509,14 @@ html[data-theme="wp-dark"] .wp-tab.active {
 }
 
 /* ==========================================================================
-   Classic WhatsApp Chat Rows (NO Profile Pictures — Clean Full-Width Rows)
+   Authentic Seamless WhatsApp Chat Rows (NO Profile Pictures, NO Divider Lines)
    ========================================================================== */
 .scroll-list {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 88px;
+  padding-bottom: 92px;
 }
 
 .chat-row {
@@ -634,10 +524,9 @@ html[data-theme="wp-dark"] .wp-tab.active {
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  padding: 14px 16px;
+  padding: 13px 16px;
   text-align: left;
-  border-bottom: 1px solid var(--border-subtle);
-  transition: background-color 200ms ease;
+  background: transparent;
 }
 
 .chat-row:active {
@@ -652,14 +541,14 @@ html[data-theme="wp-dark"] .wp-tab.active {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .chat-row-name {
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.32;
+  line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -667,8 +556,8 @@ html[data-theme="wp-dark"] .wp-tab.active {
 }
 
 .chat-row-time {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 12.5px;
+  color: var(--text-secondary);
   white-space: nowrap;
   padding-top: 2px;
   flex-shrink: 0;
@@ -676,11 +565,7 @@ html[data-theme="wp-dark"] .wp-tab.active {
 
 .chat-row.has-unread .chat-row-time {
   color: var(--wp-green);
-  font-weight: 600;
-}
-
-html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
-  color: #1DA851;
+  font-weight: 500;
 }
 
 .chat-row-bottom {
@@ -691,7 +576,7 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 }
 
 .chat-row-preview {
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -702,17 +587,17 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 .chat-row-badges {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .candidate-tag {
   font-size: 11px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--wp-chip-bg);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -731,8 +616,8 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 }
 
 .liked-mini {
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 12.5px;
+  color: var(--text-secondary);
 }
 
 /* ==========================================================================
@@ -759,50 +644,49 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 .empty-state p {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.55;
-  max-width: 290px;
-  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 280px;
+  color: var(--text-secondary);
 }
 
 .empty-emblem {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--wp-header-bg);
-  color: #FFFFFF;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--wp-nav-pill);
+  color: var(--wp-green);
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
 .empty-emblem.sm {
   width: 44px;
   height: 44px;
+  border-radius: 12px;
   font-size: 20px;
   flex-shrink: 0;
 }
 
 /* ==========================================================================
-   Classic WhatsApp Round Green FAB
+   Authentic Android WhatsApp Squircle Green FAB & Material You Bottom Nav
    ========================================================================== */
 .fab {
   position: absolute;
-  right: 18px;
-  bottom: calc(var(--safe-bottom) + 20px);
+  right: 16px;
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: 16px;
   background: var(--wp-green);
   color: var(--wp-green-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
   z-index: 10;
-  transition: transform 260ms var(--ease-fluid), opacity 240ms ease, background-color 200ms ease;
 }
 
 .fab svg {
@@ -811,11 +695,79 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 }
 
 .fab:active {
-  transform: scale(0.91);
+  transform: scale(0.95);
+}
+
+.bottom-nav {
+  display: flex;
+  align-items: stretch;
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg-app);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-primary);
+}
+
+.nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.nav-item.active .nav-pill {
+  background: var(--wp-nav-pill);
+  color: var(--wp-nav-active-icon);
+}
+
+.nav-pill svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.nav-item.active .nav-label {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.nav-badge {
+  position: absolute;
+  top: -2px;
+  right: 11px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--wp-green);
+  color: var(--wp-green-ink);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ==========================================================================
-   Classic WhatsApp Chat View (No Profile Picture + Authentic Wallpaper)
+   Authentic Android WhatsApp Chat Screen (Instant Open, Dense Wallpaper)
    ========================================================================== */
 .chat-active-view {
   display: flex;
@@ -827,12 +779,11 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 .chat-header {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-height: calc(58px + var(--safe-top));
-  padding: var(--safe-top) 6px 4px 4px;
-  background: var(--wp-header-bg);
-  color: var(--wp-header-text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  padding: var(--safe-top) 4px 2px 4px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
   z-index: 3;
 }
@@ -843,13 +794,12 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
   display: flex;
   align-items: center;
   text-align: left;
-  padding: 5px 8px;
+  padding: 6px 8px;
   border-radius: 10px;
-  transition: background-color 200ms ease;
 }
 
 .chat-header-info:active {
-  background: rgba(255, 255, 255, 0.10);
+  background: var(--bg-hover);
 }
 
 .chat-header-text {
@@ -858,10 +808,10 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 }
 
 .chat-header-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
-  color: var(--wp-header-text);
-  line-height: 1.25;
+  color: var(--text-primary);
+  line-height: 1.24;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -869,9 +819,9 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
 }
 
 .chat-header-sub {
-  font-size: 12px;
-  color: var(--wp-header-muted);
-  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -889,148 +839,88 @@ html[data-theme="wp-light"] .chat-row.has-unread .chat-row-time {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 14px 14px calc(30px + var(--safe-bottom));
+  padding: 12px 12px calc(26px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   background-color: var(--wp-canvas-bg);
   background-image: var(--wp-wallpaper);
   background-repeat: repeat;
-  background-size: 220px 220px;
-  transition: background-color 300ms var(--ease-soft);
+  background-size: 240px 240px;
 }
 
-/* Classic WhatsApp System Banner / Date Divider Pill */
-.candidate-banner {
+/* Compact Authentic WhatsApp Pill ("Yeni kategori adayı" & "N yeni nabe") */
+.wp-pill {
   align-self: center;
-  max-width: 480px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: #FFF3C4;
-  color: #54656F;
+  margin: 6px 0 4px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: var(--wp-pill-bg);
+  color: var(--wp-pill-text);
   font-size: 12.5px;
-  line-height: 1.45;
-  text-align: center;
-  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
-  margin-bottom: 4px;
-}
-
-html[data-theme="wp-dark"] .candidate-banner {
-  background: #182229;
-  color: #FFD279;
-}
-
-.unread-divider {
-  align-self: center;
-  margin: 8px 0 4px;
-  padding: 5px 14px;
-  border-radius: 8px;
-  background: var(--wp-date-pill-bg);
-  color: var(--wp-date-pill-text);
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  font-weight: 500;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.16);
 }
 
 /* ==========================================================================
-   Authentic Classic WhatsApp Speech Bubbles with Curved Tails
+   Authentic Android WhatsApp Bubbles (#144D37 Outgoing / #1F2C34 Incoming)
+   ZERO Timestamps Under Nabes • Left Cross + Right Thumbs-Up on Unread
    ========================================================================== */
 .msg-wrap {
   display: flex;
   flex-direction: column;
-  max-width: min(88%, 560px);
-  opacity: 0;
-  animation: msgFloatIn 400ms var(--ease-fluid) forwards;
-  animation-delay: calc(var(--stagger, 0) * 35ms);
+  max-width: min(86%, 540px);
 }
 
 .msg-wrap.liked {
   align-self: flex-end;
-  padding-right: 6px;
+  padding-right: 7px;
 }
 
 .msg-wrap.unread {
   align-self: flex-start;
-  width: min(90%, 560px);
-  padding-left: 6px;
-}
-
-.msg-wrap.just-promoted {
-  animation: msgPromoteSmooth 420ms var(--ease-fluid) forwards;
-}
-
-.msg-wrap.exiting-pass {
-  animation: none !important;
-  opacity: 0 !important;
-  transform: translate3d(-40px, 0, 0) scale(0.96);
-  transition: transform 340ms var(--ease-fluid), opacity 300ms ease;
-}
-
-@keyframes msgFloatIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes msgPromoteSmooth {
-  from {
-    opacity: 0.2;
-    transform: translate3d(-14px, 6px, 0) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+  width: min(88%, 540px);
+  padding-left: 7px;
 }
 
 .msg-bubble {
   position: relative;
-  padding: 9px 12px 7px;
-  border-radius: 8px;
+  padding: 9px 13px 8px;
+  border-radius: 14px;
   box-shadow: var(--wp-bubble-shadow);
-  transition: transform 220ms var(--ease-fluid), background-color 260ms ease;
 }
 
-/* Classic WhatsApp Outgoing / Liked Bubble (Right, #DCF8C6 / #005C4B) */
+/* Outgoing / Liked Bubble (#144D37 Dark / #D9FDD3 Light) */
 .msg-wrap.liked .msg-bubble {
   background: var(--wp-bubble-out);
-  border-top-right-radius: 0;
+  border-top-right-radius: 3px;
 }
 
 .msg-wrap.liked .msg-bubble::before {
   content: "";
   position: absolute;
   top: 0;
-  right: -8px;
+  right: -7px;
   width: 8px;
-  height: 13px;
+  height: 12px;
   background: var(--wp-bubble-out);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-.msg-wrap.liked .msg-bubble:active {
-  transform: scale(0.988);
-}
-
-/* Classic WhatsApp Incoming / Unread Bubble (Left, #FFFFFF / #202C33) */
+/* Incoming / Unread Bubble (#1F2C34 Dark / #FFFFFF Light) */
 .msg-wrap.unread .msg-bubble {
   background: var(--wp-bubble-in);
-  border-top-left-radius: 0;
-  padding: 10px 12px 8px;
+  border-top-left-radius: 3px;
+  padding: 10px 13px 7px;
 }
 
 .msg-wrap.unread .msg-bubble::before {
   content: "";
   position: absolute;
   top: 0;
-  left: -8px;
+  left: -7px;
   width: 8px;
-  height: 13px;
+  height: 12px;
   background: var(--wp-bubble-in);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
@@ -1039,7 +929,7 @@ html[data-theme="wp-dark"] .candidate-banner {
   font-family: var(--font-poetic);
   font-weight: var(--font-poetic-weight);
   font-size: var(--font-poetic-size);
-  line-height: 1.54;
+  line-height: 1.44;
   color: var(--text-primary);
   white-space: pre-line;
   word-break: break-word;
@@ -1047,18 +937,13 @@ html[data-theme="wp-dark"] .candidate-banner {
   -webkit-user-select: text;
 }
 
-.msg-meta {
+.msg-liked-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
-  margin-top: 5px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-html[data-theme="wp-dark"] .msg-wrap.liked .msg-meta {
-  color: rgba(233, 237, 239, 0.65);
+  gap: 6px;
+  margin-top: 3px;
+  min-height: 18px;
 }
 
 .msg-star-icon {
@@ -1075,34 +960,19 @@ html[data-theme="wp-dark"] .msg-wrap.liked .msg-meta {
   height: 13px;
 }
 
-.msg-ticks {
-  display: inline-flex;
-  align-items: center;
-  width: 16px;
-  height: 11px;
-  color: var(--wp-tick-blue);
-}
-
-.msg-ticks svg {
-  width: 16px;
-  height: 11px;
-}
-
 .msg-more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 24px;
-  height: 20px;
+  height: 18px;
   border-radius: 6px;
-  color: inherit;
+  color: var(--text-primary);
+  opacity: 0.55;
   margin-right: -4px;
-  opacity: 0.78;
-  transition: transform 180ms var(--ease-fluid), opacity 180ms ease;
 }
 
 .msg-more-btn:active {
-  transform: scale(0.88);
   opacity: 1;
 }
 
@@ -1111,30 +981,23 @@ html[data-theme="wp-dark"] .msg-wrap.liked .msg-meta {
   height: 14px;
 }
 
-/* Inline Bottom Bar inside Incoming Bubble: Left Cross (✕) · Time · Right Thumbs-Up */
+/* Incoming Unread Footer: Left Cross (✕) · Right Thumbs-Up (Beğen) — NO Timestamp */
 .msg-action-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 9px;
-  padding-top: 7px;
+  margin-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid var(--border-subtle);
 }
 
-.msg-time-inline {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
 .symbol-btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 34px;
-  height: 34px;
+  height: 32px;
   border-radius: 50%;
-  transition: transform 240ms var(--ease-fluid), background-color 220ms ease, color 220ms ease;
 }
 
 .symbol-btn svg {
@@ -1143,36 +1006,20 @@ html[data-theme="wp-dark"] .msg-wrap.liked .msg-meta {
 }
 
 .symbol-btn.pass-symbol {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .symbol-btn.pass-symbol:active {
-  transform: scale(0.86);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
 .symbol-btn.like-symbol {
-  color: var(--wp-green-dark);
-}
-
-html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   color: var(--wp-green);
 }
 
 .symbol-btn.like-symbol:active {
-  transform: scale(0.86);
   background: var(--accent-soft);
-}
-
-.symbol-btn.like-symbol.popping {
-  animation: thumbPop 340ms var(--ease-fluid);
-}
-
-@keyframes thumbPop {
-  0% { transform: scale(1) rotate(0deg); }
-  45% { transform: scale(1.24) rotate(-10deg); }
-  100% { transform: scale(1) rotate(0deg); }
 }
 
 /* ==========================================================================
@@ -1180,20 +1027,17 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
    ========================================================================== */
 .history-card,
 .request-card {
-  margin: 10px 14px;
+  margin: 8px 14px;
   padding: 13px 15px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 2px rgba(11, 20, 26, 0.06);
-  animation: msgFloatIn 340ms var(--ease-fluid) forwards;
+  border-radius: 14px;
+  background: var(--bg-elevated);
 }
 
 .history-text {
   font-family: var(--font-poetic);
   font-weight: var(--font-poetic-weight);
   font-size: var(--font-poetic-size);
-  line-height: 1.54;
+  line-height: 1.46;
   color: var(--text-primary);
   white-space: pre-line;
 }
@@ -1232,17 +1076,12 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 .rescue-btn {
   padding: 7px 14px;
   border-radius: 999px;
-  background: var(--wp-green-dark);
-  color: #FFFFFF;
+  background: var(--wp-green);
+  color: var(--wp-green-ink);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: transform 200ms var(--ease-fluid);
-}
-
-.rescue-btn:active {
-  transform: scale(0.94);
 }
 
 .request-top {
@@ -1254,9 +1093,9 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 }
 
 .status-pill {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
 }
 
@@ -1271,8 +1110,8 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 }
 
 .request-seed {
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.46;
   color: var(--text-primary);
   white-space: pre-line;
 }
@@ -1282,8 +1121,8 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 12.5px;
+  color: var(--text-secondary);
 }
 
 .danger-text-btn {
@@ -1294,13 +1133,12 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 }
 
 /* ==========================================================================
-   Swipe-Down-To-Close Bottom Sheet (Silky True-Transition Open & Drag-Close)
+   Swipe-Down-To-Close Bottom Sheet (Solid Surface, Silky Drag-Close)
    ========================================================================== */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(11, 20, 26, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1314,9 +1152,9 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   max-height: 90dvh;
   overflow-y: auto;
   background: var(--bg-surface);
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 22px 20px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
 }
 
 .setup-header {
@@ -1341,7 +1179,7 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 
 .setup-steps {
   background: var(--bg-elevated);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 13px 14px;
   margin-bottom: 16px;
   font-size: 13px;
@@ -1367,20 +1205,20 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   font-size: 12px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--bg-surface);
+  background: var(--bg-app);
   color: var(--accent-text);
 }
 
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(11, 20, 26, 0.48);
+  background: rgba(0, 0, 0, 0.56);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 50;
   opacity: 0;
-  transition: opacity 340ms var(--ease-fluid);
+  transition: opacity 280ms var(--ease-sheet);
 }
 
 .sheet-backdrop.open {
@@ -1394,10 +1232,10 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
-  border-radius: 20px 20px 0 0;
+  border-radius: 22px 22px 0 0;
   box-shadow: var(--shadow-sheet);
   transform: translate3d(0, 100%, 0);
-  transition: transform 380ms var(--ease-fluid);
+  transition: transform 300ms var(--ease-sheet);
   will-change: transform;
   overflow: hidden;
 }
@@ -1420,8 +1258,8 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 }
 
 .sheet-handle {
-  width: 40px;
-  height: 4.5px;
+  width: 38px;
+  height: 4px;
   border-radius: 999px;
   background: var(--border-strong);
 }
@@ -1457,7 +1295,7 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
 .sheet-action-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .sheet-action-btn {
@@ -1466,17 +1304,15 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   gap: 12px;
   width: 100%;
   padding: 13px 14px;
-  border-radius: 12px;
+  border-radius: 13px;
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 14.5px;
   font-weight: 500;
   text-align: left;
-  transition: transform 200ms var(--ease-fluid), background-color 180ms ease;
 }
 
 .sheet-action-btn:active {
-  transform: scale(0.98);
   background: var(--bg-hover);
 }
 
@@ -1515,16 +1351,11 @@ html[data-theme="wp-dark"] .symbol-btn.like-symbol {
   background: var(--bg-elevated);
   border: 1.5px solid transparent;
   text-align: left;
-  transition: border-color 200ms ease, background-color 200ms ease;
 }
 
 .font-row.active {
-  border-color: var(--wp-green-dark);
-  background: var(--accent-soft);
-}
-
-html[data-theme="wp-dark"] .font-row.active {
   border-color: var(--wp-green);
+  background: var(--accent-soft);
 }
 
 .font-sample {
@@ -1535,7 +1366,7 @@ html[data-theme="wp-dark"] .font-row.active {
 .font-meta-tag {
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -1559,23 +1390,17 @@ html[data-theme="wp-dark"] .font-row.active {
 .text-area {
   width: 100%;
   padding: 11px 13px;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--bg-input);
   border: 1.5px solid transparent;
   color: var(--text-primary);
   font-size: 14.5px;
   line-height: 1.48;
-  caret-color: var(--wp-green-dark);
-  transition: border-color 200ms ease;
+  caret-color: var(--wp-green);
 }
 
 .text-input:focus,
 .text-area:focus {
-  border-color: var(--wp-green-dark);
-}
-
-html[data-theme="wp-dark"] .text-input:focus,
-html[data-theme="wp-dark"] .text-area:focus {
   border-color: var(--wp-green);
 }
 
@@ -1616,11 +1441,6 @@ html[data-theme="wp-dark"] .text-area:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 180ms var(--ease-fluid);
-}
-
-.stepper-btn:active {
-  transform: scale(0.91);
 }
 
 .stepper-val {
@@ -1645,8 +1465,8 @@ html[data-theme="wp-dark"] .text-area:focus {
 }
 
 .mini-chip.active {
-  background: var(--wp-green-dark);
-  color: #FFFFFF;
+  background: var(--wp-green);
+  color: var(--wp-green-ink);
 }
 
 .primary-btn,
@@ -1660,21 +1480,11 @@ html[data-theme="wp-dark"] .text-area:focus {
   border-radius: 12px;
   font-size: 14.5px;
   font-weight: 600;
-  transition: transform 200ms var(--ease-fluid), background-color 180ms ease;
 }
 
 .primary-btn {
-  background: var(--wp-green-dark);
-  color: #FFFFFF;
-}
-
-html[data-theme="wp-dark"] .primary-btn {
   background: var(--wp-green);
-  color: #111B21;
-}
-
-.primary-btn:active {
-  transform: scale(0.97);
+  color: var(--wp-green-ink);
 }
 
 .primary-btn:disabled {
@@ -1684,10 +1494,6 @@ html[data-theme="wp-dark"] .primary-btn {
 .secondary-btn {
   background: var(--bg-elevated);
   color: var(--text-primary);
-}
-
-.secondary-btn:active {
-  transform: scale(0.97);
 }
 
 .btn-row {
@@ -1731,10 +1537,6 @@ html[data-theme="wp-dark"] .primary-btn {
   gap: 8px;
 }
 
-.picker-item:active {
-  background: var(--accent-soft);
-}
-
 .settings-group {
   padding: 14px 0;
   border-bottom: 1px solid var(--border-subtle);
@@ -1753,7 +1555,7 @@ html[data-theme="wp-dark"] .primary-btn {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .segmented {
@@ -1775,57 +1577,9 @@ html[data-theme="wp-dark"] .primary-btn {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-secondary);
-  transition: background-color 220ms ease, color 220ms ease;
 }
 
 .seg-btn.active {
-  background: var(--wp-green-dark);
-  color: #FFFFFF;
-}
-
-html[data-theme="wp-dark"] .seg-btn.active {
   background: var(--wp-green);
-  color: #111B21;
-}
-
-/* ==========================================================================
-   Toast Notification with Undo
-   ========================================================================== */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--safe-bottom) + 86px);
-  transform: translate3d(-50%, 0, 0);
-  width: min(calc(100% - 28px), 420px);
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--toast-bg);
-  color: var(--toast-text);
-  font-size: 13.5px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
-  z-index: 80;
-  animation: toastSlideUp 320ms var(--ease-fluid);
-}
-
-.app-shell.chat-open ~ .toast {
-  bottom: calc(var(--safe-bottom) + 18px);
-}
-
-.toast-undo {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--toast-undo);
-  padding: 4px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-@keyframes toastSlideUp {
-  from { opacity: 0; transform: translate3d(-50%, 18px, 0); }
-  to { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  color: var(--wp-green-ink);
 }

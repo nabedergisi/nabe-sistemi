@@ -1,13 +1,13 @@
 {
   "name": "Nabe Sistemi",
   "short_name": "Nabe",
-  "description": "Klasik sohbet arayüzlü kişisel nabe okuma, eleme ve arşiv uygulaması",
+  "description": "Kişisel nabe okuma, eleme ve arşiv uygulaması",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#ECE5DD",
-  "theme_color": "#075E54",
+  "background_color": "#0B141A",
+  "theme_color": "#0B141A",
   "lang": "tr",
   "icons": [
     {

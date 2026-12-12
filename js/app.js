@@ -1,6 +1,7 @@
 /**
- * Nabe Sistemi — Authentic Classic WhatsApp UI Controller
- * Zero profile pictures • Thumbs-Up Like & Cross Pass SVGs • Swipe-Down Sheets • Silky Fluid Motion
+ * Nabe Sistemi — Authentic Android WhatsApp UI Controller
+ * Instant chat open/close • Zero profile pictures • Zero Nabe timestamps
+ * Zero Undo toast • Minimal "Yeni kategori adayı" pill • Swipe-down sheets
  */
 
 import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js';
@@ -9,35 +10,24 @@ import { WP_ICONS, THEMES, FONTS, FONT_SIZES } from './themes.js';
 const store = new NabeStore();
 
 // UI State
-const TAB_ORDER = ['chats', 'history', 'requests'];
 let activeTab = 'chats';
 let activeFilter = 'all';
-let searchOpen = false;
 let searchQuery = '';
 let selectedCatId = null;
 let starFilterOnly = false;
-let justPromotedMsgId = null;
-let toastTimer = null;
-let activeUndoFn = null;
 let longPressTimer = null;
 let sheetCloseTimer = null;
 
 // DOM Refs
 const el = {
   app: document.getElementById('app'),
-  headerBrand: document.getElementById('header-brand'),
-  headerActions: document.getElementById('header-actions'),
-  searchBarWrap: document.getElementById('search-bar-wrap'),
+  brandTitle: document.getElementById('brand-title'),
   searchInput: document.getElementById('search-input'),
-  btnOpenSearch: document.getElementById('btn-open-search'),
-  btnCloseSearch: document.getElementById('btn-close-search'),
   btnClearSearch: document.getElementById('btn-clear-search'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
   btnSync: document.getElementById('btn-sync'),
-  syncLabel: document.getElementById('sync-label'),
 
-  wpTabs: document.querySelectorAll('.wp-tab'),
-  wpTabIndicator: document.getElementById('wp-tab-indicator'),
+  navItems: document.querySelectorAll('.nav-item'),
   navUnreadBadge: document.getElementById('nav-unread-badge'),
   navQueueBadge: document.getElementById('nav-queue-badge'),
 
@@ -75,11 +65,7 @@ const el = {
   sheetBackdrop: document.getElementById('sheet-backdrop'),
   sheetPanel: document.getElementById('sheet-panel'),
   sheetDragZone: document.getElementById('sheet-drag-zone'),
-  sheetContent: document.getElementById('sheet-content'),
-
-  toast: document.getElementById('toast'),
-  toastText: document.getElementById('toast-text'),
-  toastUndo: document.getElementById('toast-undo')
+  sheetContent: document.getElementById('sheet-content')
 };
 
 // ============================================================================
@@ -94,7 +80,7 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-function formatRelTime(iso) {
+function formatListDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -108,59 +94,12 @@ function formatRelTime(iso) {
   }
   const diffDays = Math.floor((now - d) / 86400000);
   if (diffDays === 1) return 'Dün';
-  if (diffDays < 7) return d.toLocaleDateString('tr-TR', { weekday: 'short' });
-  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: '2-digit' });
-}
-
-function formatMsgTime(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDateTime(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return (
-    d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) +
-    ' · ' +
-    d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  );
+  return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
 }
 
 // ============================================================================
-// Toast & Smooth Swipe-Down Bottom Sheet
+// Swipe-Down-To-Close Bottom Sheet
 // ============================================================================
-
-function showToast(message, undoFn = null, duration = 4500) {
-  clearTimeout(toastTimer);
-  activeUndoFn = undoFn;
-  el.toastText.textContent = message;
-  el.toastUndo.classList.toggle('hidden', !undoFn);
-  el.toast.classList.remove('hidden');
-
-  toastTimer = setTimeout(() => {
-    el.toast.classList.add('hidden');
-    activeUndoFn = null;
-  }, undoFn ? Math.max(duration, 5500) : duration);
-}
-
-el.toastUndo.addEventListener('click', async () => {
-  if (!activeUndoFn) return;
-  const fn = activeUndoFn;
-  activeUndoFn = null;
-  el.toast.classList.add('hidden');
-  clearTimeout(toastTimer);
-  await fn();
-  if (selectedCatId) {
-    requestAnimationFrame(() => {
-      el.chatMessages.scrollTo({ top: el.chatMessages.scrollHeight, behavior: 'smooth' });
-    });
-  }
-  showToast('İşlem geri alındı');
-});
 
 function openSheet(html) {
   clearTimeout(sheetCloseTimer);
@@ -172,7 +111,6 @@ function openSheet(html) {
   el.sheetBackdrop.classList.remove('hidden', 'open');
   el.sheetBackdrop.setAttribute('aria-hidden', 'false');
 
-  // Double rAF guarantees smooth slide-up from translate3d(0, 100%, 0) every time
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       el.sheetBackdrop.classList.add('open');
@@ -192,14 +130,14 @@ function closeSheet() {
   sheetCloseTimer = setTimeout(() => {
     el.sheetBackdrop.classList.add('hidden');
     el.sheetContent.innerHTML = '';
-  }, 390);
+  }, 300);
 }
 
 el.sheetBackdrop.addEventListener('click', (e) => {
   if (e.target === el.sheetBackdrop) closeSheet();
 });
 
-// True Finger-Tracking Swipe-Down-To-Close Gesture for ALL Sheets (including Ayarlar)
+// Finger-tracking swipe-down-to-close gesture for Ayarlar & all bottom sheets
 (function bindSheetSwipeDown() {
   let dragging = false;
   let startY = 0;
@@ -209,7 +147,6 @@ el.sheetBackdrop.addEventListener('click', (e) => {
 
   const canStart = (target) => {
     if (el.sheetDragZone.contains(target)) return true;
-    // Allow dragging down from inside sheet content when scrolled to top (and not on an input/textarea)
     if (target.closest('input, textarea, select')) return false;
     return el.sheetContent.scrollTop <= 1;
   };
@@ -227,7 +164,6 @@ el.sheetBackdrop.addEventListener('click', (e) => {
   const onMove = (clientY, evt) => {
     if (!dragging) return;
     const dy = clientY - startY;
-    // If dragging inside scrollable content and user swipes UP, let native scroll take over
     if (allowFromContent && dy < 0 && currentDy === 0) {
       dragging = false;
       return;
@@ -244,18 +180,15 @@ el.sheetBackdrop.addEventListener('click', (e) => {
     }
     currentDy = dy;
     el.sheetPanel.style.transform = `translate3d(0, ${dy}px, 0)`;
-    const fade = Math.max(0.15, 1 - dy / 360);
-    el.sheetBackdrop.style.opacity = String(fade);
+    el.sheetBackdrop.style.opacity = String(Math.max(0.15, 1 - dy / 340));
   };
 
   const onEnd = () => {
     if (!dragging) return;
     dragging = false;
     el.sheetPanel.classList.remove('dragging');
-
     const elapsed = Math.max(1, performance.now() - startTime);
-    const velocity = currentDy / elapsed; // px/ms
-
+    const velocity = currentDy / elapsed;
     if (currentDy > 80 || (currentDy > 28 && velocity > 0.42)) {
       closeSheet();
     } else {
@@ -265,7 +198,6 @@ el.sheetBackdrop.addEventListener('click', (e) => {
     currentDy = 0;
   };
 
-  // Touch events (Android & iOS)
   el.sheetPanel.addEventListener(
     'touchstart',
     (e) => {
@@ -283,7 +215,6 @@ el.sheetBackdrop.addEventListener('click', (e) => {
   el.sheetPanel.addEventListener('touchend', onEnd, { passive: true });
   el.sheetPanel.addEventListener('touchcancel', onEnd, { passive: true });
 
-  // Mouse pointer drag (Desktop & browser testing)
   el.sheetDragZone.addEventListener('mousedown', (e) => {
     onStart(e.clientY, e.target);
     const moveHandler = (ev) => onMove(ev.clientY, ev);
@@ -313,25 +244,16 @@ function renderAll() {
 }
 
 function renderSyncStatus() {
-  el.btnSync.className = 'sync-pill';
-  if (store.isDemo) {
-    el.syncLabel.textContent = 'Önizleme';
-    return;
-  }
+  el.btnSync.className = 'icon-btn sync-icon-btn';
+  if (store.isDemo) return;
   if (!navigator.onLine || store.syncState === 'offline') {
     el.btnSync.classList.add('offline');
-    el.syncLabel.textContent = store.pendingOps.length > 0 ? `Çevrimdışı (${store.pendingOps.length})` : 'Çevrimdışı';
   } else if (store.syncState === 'syncing') {
     el.btnSync.classList.add('syncing');
-    el.syncLabel.textContent = 'Eşitleniyor…';
   } else if (store.syncState === 'error') {
     el.btnSync.classList.add('error');
-    el.syncLabel.textContent = 'Hata';
   } else if (store.pendingOps.length > 0) {
     el.btnSync.classList.add('pending');
-    el.syncLabel.textContent = `Bekliyor (${store.pendingOps.length})`;
-  } else {
-    el.syncLabel.textContent = 'Güncel';
   }
 }
 
@@ -368,13 +290,11 @@ function renderChatList() {
 
   if (cats.length === 0) {
     const emptyTitle =
-      store.categories.length === 0
-        ? 'Henüz kategori sohbeti yok'
-        : 'Bu filtrede kategori bulunamadı';
+      store.categories.length === 0 ? 'Henüz sohbet yok' : 'Sonuç bulunamadı';
     const emptyDesc =
       store.categories.length === 0
-        ? 'Antigravity yeni nabeler gönderdiğinde her spesifik kategori burada bir sohbet olarak belirecek.'
-        : 'Aramayı veya filtreyi temizleyerek tüm kategorileri görebilirsiniz.';
+        ? 'Yeni nabeler geldiğinde kategoriler burada görünecek.'
+        : 'Aramayı veya filtreyi temizleyin.';
     el.chatList.innerHTML = `
       <div class="empty-state">
         <div class="empty-emblem">N</div>
@@ -385,7 +305,7 @@ function renderChatList() {
     return;
   }
 
-  // Zero profile pictures — clean full-width Classic WhatsApp rows
+  // Zero profile pictures, zero horizontal lines — seamless Android WhatsApp rows
   el.chatList.innerHTML = cats
     .map((c) => {
       const isCandidate = c.status === 'candidate';
@@ -395,7 +315,7 @@ function renderChatList() {
         <button type="button" class="chat-row ${hasUnread ? 'has-unread' : ''} ${isSelected ? 'selected' : ''}" data-cat-id="${esc(c.id)}" role="listitem">
           <div class="chat-row-top">
             <span class="chat-row-name">${esc(c.name)}</span>
-            <span class="chat-row-time">${esc(formatRelTime(c.lastMessageAt || c.createdAt))}</span>
+            <span class="chat-row-time">${esc(formatListDate(c.lastMessageAt || c.createdAt))}</span>
           </div>
           <div class="chat-row-bottom">
             <span class="chat-row-preview">${esc(c.lastPreview || '')}</span>
@@ -410,12 +330,14 @@ function renderChatList() {
     .join('');
 }
 
+// INSTANT chat open — zero slide animation
 async function openCategoryChat(catId, { pushHistory = true } = {}) {
   const cat = store.getCategory(catId);
   if (!cat) return;
 
   selectedCatId = catId;
   starFilterOnly = false;
+  el.app.classList.add('chat-open');
   el.chatEmptyDesktop.classList.add('hidden');
   el.chatActiveView.classList.remove('hidden');
 
@@ -426,37 +348,24 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
   renderChatList();
   renderChatHeader(cat);
 
-  // Trigger smooth GPU slide-in on next animation frame
-  requestAnimationFrame(() => {
-    el.app.classList.add('chat-open');
-  });
-
-  if (!store.chats.has(catId)) {
+  if (store.chats.has(catId)) {
+    renderActiveChat({ scrollToNew: true });
+    store.loadChat(catId);
+  } else {
     el.chatMessages.innerHTML = '<div class="empty-state"><p>Yükleniyor…</p></div>';
+    await store.loadChat(catId);
+    renderActiveChat({ scrollToNew: true });
   }
-  await store.loadChat(catId);
-  renderActiveChat({ scrollToNew: true, animateEntrance: true });
 }
 
+// INSTANT chat close — zero slide animation
 function closeCategoryChat({ fromPopState = false } = {}) {
-  el.app.classList.remove('chat-open');
-  const closingId = selectedCatId;
   selectedCatId = null;
   starFilterOnly = false;
+  el.app.classList.remove('chat-open');
+  el.chatActiveView.classList.add('hidden');
+  el.chatEmptyDesktop.classList.remove('hidden');
   renderChatList();
-
-  if (window.innerWidth >= 860) {
-    el.chatActiveView.classList.add('hidden');
-    el.chatEmptyDesktop.classList.remove('hidden');
-  } else {
-    // Wait until slide-out finishes before hiding content so close is silky smooth
-    setTimeout(() => {
-      if (!selectedCatId && closingId) {
-        el.chatActiveView.classList.add('hidden');
-        el.chatEmptyDesktop.classList.remove('hidden');
-      }
-    }, 400);
-  }
 
   if (!fromPopState && window.innerWidth < 860 && history.state?.nabeChat) {
     history.back();
@@ -480,7 +389,7 @@ function renderChatHeader(cat) {
   el.btnChatExport.classList.toggle('hidden', (cat.likedCount || 0) === 0);
 }
 
-function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {}) {
+function renderActiveChat({ scrollToNew = false } = {}) {
   const cat = store.getCategory(selectedCatId);
   if (!cat) {
     closeCategoryChat({ fromPopState: true });
@@ -497,31 +406,24 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
   if (starFilterOnly) liked = liked.filter((m) => m.starred);
 
   const chunks = [];
-  let staggerIdx = 0;
 
+  // ONLY "Yeni kategori adayı" — no extra explanation text
   if (cat.status === 'candidate') {
-    chunks.push(`
-      <div class="candidate-banner">
-        Yeni kategori adayı. En az bir nabeyi beğendiğinizde kategori resmen oluşur; hepsini geçerseniz hiç oluşturulmaz.
-      </div>
-    `);
+    chunks.push(`<div class="wp-pill">Yeni kategori adayı</div>`);
   }
 
   if (liked.length === 0 && unread.length === 0) {
     chunks.push(`<div class="empty-state"><p>Bu görünümde nabe yok.</p></div>`);
   }
 
+  // Liked bubbles: ZERO timestamps
   for (const m of liked) {
-    const isPromoted = justPromotedMsgId === m.id;
-    const st = animateEntrance ? Math.min(staggerIdx++, 7) : 0;
     chunks.push(`
-      <article class="msg-wrap liked ${isPromoted ? 'just-promoted' : ''}" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
+      <article class="msg-wrap liked" data-msg-id="${esc(m.id)}">
         <div class="msg-bubble" data-liked-bubble="${esc(m.id)}">
           <div class="msg-text">${esc(m.text)}</div>
-          <div class="msg-meta">
+          <div class="msg-liked-footer">
             ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${WP_ICONS.starSvg}</span>` : ''}
-            <span>${esc(formatMsgTime(m.reviewedAt || m.createdAt))}</span>
-            <span class="msg-ticks" aria-hidden="true">${WP_ICONS.doubleCheckSvg}</span>
             <button type="button" class="msg-more-btn" data-msg-menu="${esc(m.id)}" aria-label="Nabe seçenekleri">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
             </button>
@@ -532,19 +434,18 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
   }
 
   if (unread.length > 0 && !starFilterOnly) {
-    chunks.push(`<div class="unread-divider" id="unread-divider">${unread.length} okunmamış nabe</div>`);
+    chunks.push(`<div class="wp-pill" id="unread-divider">${unread.length} yeni nabe</div>`);
 
+    // Incoming bubbles: ZERO timestamps, Left Cross (✕) & Right Thumbs-Up (Beğen)
     for (const m of unread) {
-      const st = animateEntrance ? Math.min(staggerIdx++, 7) : 0;
       chunks.push(`
-        <article class="msg-wrap unread" style="--stagger:${st}" data-msg-id="${esc(m.id)}">
+        <article class="msg-wrap unread" data-msg-id="${esc(m.id)}">
           <div class="msg-bubble">
             <div class="msg-text">${esc(m.text)}</div>
             <div class="msg-action-footer">
               <button type="button" class="symbol-btn pass-symbol" data-action="pass" data-msg-id="${esc(m.id)}" aria-label="Geç">
                 ${WP_ICONS.passSvg}
               </button>
-              <span class="msg-time-inline">${esc(formatMsgTime(m.createdAt))}</span>
               <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
                 ${WP_ICONS.likeSvg}
               </button>
@@ -555,20 +456,16 @@ function renderActiveChat({ scrollToNew = false, animateEntrance = false } = {})
     }
   }
 
-  justPromotedMsgId = null;
-
   const prevScroll = el.chatMessages.scrollTop;
   el.chatMessages.innerHTML = chunks.join('');
 
   if (scrollToNew) {
-    requestAnimationFrame(() => {
-      const divider = document.getElementById('unread-divider');
-      if (divider) {
-        divider.scrollIntoView({ behavior: 'auto', block: 'start' });
-      } else {
-        el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
-      }
-    });
+    const divider = document.getElementById('unread-divider');
+    if (divider) {
+      divider.scrollIntoView({ behavior: 'auto', block: 'start' });
+    } else {
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+    }
   } else {
     el.chatMessages.scrollTop = prevScroll;
   }
@@ -584,7 +481,7 @@ function renderHistoryList() {
   }
 
   el.historySummary.textContent =
-    items.length > 0 ? `${items.length} okunmuş / geçilmiş nabe` : 'Geçilen nabeler burada saklanır';
+    items.length > 0 ? `${items.length} geçilmiş nabe` : 'Geçilen nabeler burada saklanır';
 
   const hasMoreMonths = store.loadedHistoryMonths < store.historyIndex.length;
   el.btnLoadMoreHistory.classList.toggle('hidden', !hasMoreMonths);
@@ -593,7 +490,7 @@ function renderHistoryList() {
     el.historyList.innerHTML = `
       <div class="empty-state">
         <h3>Geçmiş boş</h3>
-        <p>Beğenmeyip geçtiğiniz nabeler asla kaybolmaz; burada saklanır ve dilerseniz sonradan kurtarabilirsiniz.</p>
+        <p>Geçtiğiniz nabeler burada saklanır ve dilerseniz sonradan kurtarabilirsiniz.</p>
       </div>
     `;
     return;
@@ -607,7 +504,6 @@ function renderHistoryList() {
         <div class="history-footer">
           <div class="history-meta">
             <span class="history-cat">${esc(item.originalCategoryName || 'Kategori yok')}</span>
-            <span class="history-date">${esc(formatDateTime(item.dismissedAt))}</span>
           </div>
           <button type="button" class="rescue-btn" data-rescue-month="${esc(item._month)}" data-rescue-id="${esc(item.id)}">Kurtar</button>
         </div>
@@ -627,8 +523,8 @@ function renderRequestList() {
   if (items.length === 0) {
     el.requestList.innerHTML = `
       <div class="empty-state">
-        <h3>Henüz üretim isteği yok</h3>
-        <p>Bir ayet, hadis, söz veya konu ekleyip kuyruğa gönderdiğinizde /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
+        <h3>Henüz istek yok</h3>
+        <p>Bir ayet, hadis, söz veya konu gönderdiğinizde /zamanli-nabe ile nabeler üretilir.</p>
       </div>
     `;
     return;
@@ -640,8 +536,8 @@ function renderRequestList() {
       return `
         <article class="request-card">
           <div class="request-top">
-            <span class="status-pill ${isPending ? 'pending' : 'done'}">${isPending ? 'Antigravity Bekliyor' : `Üretildi (${req.generatedCount || req.count})`}</span>
-            <span class="history-date">${esc(formatRelTime(req.createdAt))}</span>
+            <span class="status-pill ${isPending ? 'pending' : 'done'}">${isPending ? 'Bekliyor' : `Üretildi (${req.generatedCount || req.count})`}</span>
+            <span class="history-date">${esc(formatListDate(req.createdAt))}</span>
           </div>
           <div class="request-seed">${esc(req.seed)}</div>
           <div class="request-foot">
@@ -655,7 +551,7 @@ function renderRequestList() {
 }
 
 // ============================================================================
-// Sheets (All Support Smooth Swipe-Down-To-Close)
+// Sheets (All Support Swipe-Down-To-Close)
 // ============================================================================
 
 function openLikedMessageSheet(catId, msgId) {
@@ -687,20 +583,17 @@ function openLikedMessageSheet(catId, msgId) {
   `);
 
   document.getElementById('act-star').addEventListener('click', async () => {
-    const starred = await store.toggleStar(catId, msgId);
+    await store.toggleStar(catId, msgId);
     closeSheet();
-    showToast(starred ? 'Yıldızlandı' : 'Yıldız kaldırıldı');
   });
 
   document.getElementById('act-copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(msg.text);
-      closeSheet();
-      showToast('Kopyalandı');
     } catch {
-      closeSheet();
-      showToast('Kopyalama desteklenmiyor');
+      // ignore
     }
+    closeSheet();
   });
 
   document.getElementById('act-move').addEventListener('click', () => {
@@ -711,7 +604,6 @@ function openLikedMessageSheet(catId, msgId) {
         const res = await store.moveMessage(catId, msgId, { targetCatId, newCategoryName });
         closeSheet();
         if (res?.fromRemoved) closeCategoryChat({ fromPopState: true });
-        showToast(`Taşındı: ${res?.destCat?.name || ''}`);
       }
     });
   });
@@ -720,7 +612,6 @@ function openLikedMessageSheet(catId, msgId) {
     closeSheet();
     const res = await store.passMessage(catId, msgId, 'removed_from_liked');
     if (res?.categoryRemoved) closeCategoryChat({ fromPopState: true });
-    showToast('Geçmişe gönderildi', res?.undo || null);
   });
 }
 
@@ -838,7 +729,6 @@ function openRenameCategorySheet(catId) {
     try {
       await store.renameCategory(catId, val);
       closeSheet();
-      showToast('Kategori adı güncellendi');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -848,15 +738,10 @@ function openRenameCategorySheet(catId) {
 
 function openExportOrDownload(catId) {
   const cat = store.getCategory(catId);
-  if (!cat || (cat.likedCount || 0) === 0) {
-    showToast('İndirilecek beğenilen nabe yok');
-    return;
-  }
+  if (!cat || (cat.likedCount || 0) === 0) return;
 
   if ((cat.starredCount || 0) === 0) {
-    store.exportCategoryTxt(catId, { starredOnly: false }).then((n) => {
-      if (n > 0) showToast(`${n} nabe .txt olarak indirildi`);
-    });
+    store.exportCategoryTxt(catId, { starredOnly: false });
     return;
   }
 
@@ -876,15 +761,13 @@ function openExportOrDownload(catId) {
   `);
 
   document.getElementById('exp-all').addEventListener('click', async () => {
-    const n = await store.exportCategoryTxt(catId, { starredOnly: false });
+    await store.exportCategoryTxt(catId, { starredOnly: false });
     closeSheet();
-    showToast(`${n} nabe .txt olarak indirildi`);
   });
 
   document.getElementById('exp-star').addEventListener('click', async () => {
-    const n = await store.exportCategoryTxt(catId, { starredOnly: true });
+    await store.exportCategoryTxt(catId, { starredOnly: true });
     closeSheet();
-    showToast(`${n} yıldızlı nabe .txt olarak indirildi`);
   });
 }
 
@@ -921,7 +804,6 @@ function openChatOverflowSheet(catId) {
     closeSheet();
     await store.loadChat(catId, { forceRemote: true });
     renderActiveChat();
-    showToast('Sohbet güncellendi');
   });
 }
 
@@ -931,7 +813,7 @@ function openNewRequestSheet() {
 
   openSheet(`
     <h3 class="sheet-title">Yeni Nabe İsteği</h3>
-    <p class="sheet-subtitle">İsteğiniz kuyruğa eklenir; /zamanli-nabe çalıştığında nabeler otomatik üretilir.</p>
+    <p class="sheet-subtitle">İsteğiniz kuyruğa eklenir; /zamanli-nabe çalıştığında nabeler üretilir.</p>
     <form id="req-form" class="form-stack">
       <label class="field-label">
         <span>Girdi (Ayet, hadis, söz veya konu)</span>
@@ -999,7 +881,6 @@ function openNewRequestSheet() {
     try {
       await store.addQueueRequest({ seed, count, prompt });
       closeSheet();
-      showToast('İstek kuyruğa gönderildi');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -1111,19 +992,16 @@ function openSettingsSheet() {
       const c = document.getElementById('set-def-count').value;
       await store.updateQueueDefaults({ defaultPrompt: p, defaultCount: c });
       closeSheet();
-      showToast('Varsayılanlar güncellendi');
     });
 
     document.getElementById('btn-set-sync').addEventListener('click', async () => {
       closeSheet();
       await store.refreshFromRemote();
-      showToast('Veriler güncellendi');
     });
 
     document.getElementById('btn-set-backup').addEventListener('click', async () => {
       closeSheet();
       await store.exportFullBackupJson();
-      showToast('Tam yedek indirildi');
     });
 
     document.getElementById('btn-change-token').addEventListener('click', () => {
@@ -1140,20 +1018,21 @@ function openSettingsSheet() {
 // Event Wiring
 // ============================================================================
 
-el.wpTabs.forEach((btn) => {
+el.navItems.forEach((btn) => {
   btn.addEventListener('click', async () => {
     const tab = btn.dataset.tab;
     if (tab === activeTab) return;
     activeTab = tab;
 
-    const idx = TAB_ORDER.indexOf(tab);
-    el.wpTabIndicator.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
-
-    el.wpTabs.forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
+    el.navItems.forEach((n) => n.classList.toggle('active', n.dataset.tab === tab));
     el.tabChats.classList.toggle('active', tab === 'chats');
     el.tabHistory.classList.toggle('active', tab === 'history');
     el.tabRequests.classList.toggle('active', tab === 'requests');
     el.fabNewRequest.classList.toggle('hidden', tab !== 'chats');
+
+    if (tab === 'chats') el.brandTitle.textContent = 'Nabe';
+    else if (tab === 'history') el.brandTitle.textContent = 'Geçmiş';
+    else el.brandTitle.textContent = 'İstekler';
 
     if (tab === 'history' && store.loadedHistoryMonths === 0 && store.historyIndex.length > 0) {
       await store.loadHistoryNextMonth();
@@ -1170,22 +1049,9 @@ el.chatFilters.addEventListener('click', (e) => {
   renderChatList();
 });
 
-el.btnOpenSearch.addEventListener('click', () => {
-  searchOpen = true;
-  el.headerBrand.classList.add('hidden');
-  el.headerActions.classList.add('hidden');
-  el.searchBarWrap.classList.remove('hidden');
-  el.searchInput.focus();
-});
-
-el.btnCloseSearch.addEventListener('click', () => {
-  searchOpen = false;
-  searchQuery = '';
-  el.searchInput.value = '';
-  el.btnClearSearch.classList.add('hidden');
-  el.searchBarWrap.classList.add('hidden');
-  el.headerBrand.classList.remove('hidden');
-  el.headerActions.classList.remove('hidden');
+el.searchInput.addEventListener('input', () => {
+  searchQuery = el.searchInput.value;
+  el.btnClearSearch.classList.toggle('hidden', !searchQuery);
   renderAll();
 });
 
@@ -1197,17 +1063,8 @@ el.btnClearSearch.addEventListener('click', () => {
   renderAll();
 });
 
-el.searchInput.addEventListener('input', () => {
-  searchQuery = el.searchInput.value;
-  el.btnClearSearch.classList.toggle('hidden', !searchQuery);
-  renderAll();
-});
-
 el.btnSync.addEventListener('click', async () => {
-  if (store.isDemo) {
-    showToast('Önizleme modundasınız');
-    return;
-  }
+  if (store.isDemo) return;
   await store.refreshFromRemote();
   if (selectedCatId) await store.loadChat(selectedCatId, { forceRemote: true });
   renderAll();
@@ -1236,42 +1093,20 @@ el.btnChatMenu.addEventListener('click', () => {
   if (selectedCatId) openChatOverflowSheet(selectedCatId);
 });
 
-// Inline Left-Cross & Right-Thumbs-Up Controls with Smooth Fluid Motion
+// Instant Like & Pass — ZERO Undo Toast
 el.chatMessages.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('[data-action="like"]');
   if (likeBtn && selectedCatId) {
-    if (likeBtn.dataset.busy) return;
-    likeBtn.dataset.busy = '1';
-    const catId = selectedCatId;
-    const msgId = likeBtn.dataset.msgId;
-    likeBtn.classList.add('popping');
-    setTimeout(async () => {
-      justPromotedMsgId = msgId;
-      const res = await store.likeMessage(catId, msgId);
-      if (res?.promotedCandidate) {
-        showToast('Yeni kategori oluşturuldu ve nabe eklendi');
-      }
-    }, 240);
+    await store.likeMessage(selectedCatId, likeBtn.dataset.msgId);
     return;
   }
 
   const passBtn = e.target.closest('[data-action="pass"]');
   if (passBtn && selectedCatId) {
-    if (passBtn.dataset.busy) return;
-    passBtn.dataset.busy = '1';
-    const catId = selectedCatId;
-    const msgId = passBtn.dataset.msgId;
-    const wrap = passBtn.closest('.msg-wrap');
-    if (wrap) wrap.classList.add('exiting-pass');
-    setTimeout(async () => {
-      const res = await store.passMessage(catId, msgId, 'passed');
-      if (res?.categoryRemoved) {
-        closeCategoryChat({ fromPopState: true });
-        showToast('Geçmişe taşındı — aday kategori oluşturulmadı', res.undo);
-      } else {
-        showToast('Geçmişe taşındı', res?.undo || null);
-      }
-    }, 300);
+    const res = await store.passMessage(selectedCatId, passBtn.dataset.msgId, 'passed');
+    if (res?.categoryRemoved) {
+      closeCategoryChat({ fromPopState: true });
+    }
     return;
   }
 
@@ -1289,7 +1124,7 @@ el.chatMessages.addEventListener('pointerdown', (e) => {
   const msgId = bubble.dataset.likedBubble;
   longPressTimer = setTimeout(() => {
     if (selectedCatId) openLikedMessageSheet(selectedCatId, msgId);
-  }, 440);
+  }, 420);
 });
 
 ['pointerup', 'pointercancel', 'pointermove'].forEach((evt) => {
@@ -1314,14 +1149,12 @@ el.historyList.addEventListener('click', (e) => {
     title: 'Nabeyi Kurtar ve Beğen',
     originalCatName: item.originalCategoryName,
     onOriginal: async () => {
-      const cat = await store.rescueFromHistory(month, itemId, { useOriginal: true });
+      await store.rescueFromHistory(month, itemId, { useOriginal: true });
       closeSheet();
-      showToast(`Kurtarıldı: ${cat?.name || ''}`);
     },
     onSelect: async ({ targetCatId, newCategoryName }) => {
-      const cat = await store.rescueFromHistory(month, itemId, { targetCatId, newCategoryName });
+      await store.rescueFromHistory(month, itemId, { targetCatId, newCategoryName });
       closeSheet();
-      showToast(`Kurtarıldı: ${cat?.name || ''}`);
     }
   });
 });
@@ -1333,7 +1166,6 @@ el.requestList.addEventListener('click', async (e) => {
   const del = e.target.closest('[data-delete-req]');
   if (!del) return;
   await store.deleteQueueRequest(del.dataset.deleteReq);
-  showToast('İstek kuyruktan kaldırıldı');
 });
 
 el.setupForm.addEventListener('submit', async (e) => {
@@ -1345,7 +1177,6 @@ el.setupForm.addEventListener('submit', async (e) => {
   try {
     await store.connectToken(token);
     el.setupTokenInput.value = '';
-    showToast('GitHub bağlantısı kuruldu');
   } catch (err) {
     el.setupError.textContent = err.message || 'Bağlantı kurulamadı.';
     el.setupError.classList.remove('hidden');
@@ -1366,9 +1197,8 @@ window.addEventListener('popstate', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (!el.sheetBackdrop.classList.contains('hidden')) closeSheet();
-    else if (searchOpen) el.btnCloseSearch.click();
+  if (e.key === 'Escape' && !el.sheetBackdrop.classList.contains('hidden')) {
+    closeSheet();
   }
 });
 

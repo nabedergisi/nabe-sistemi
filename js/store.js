@@ -8,7 +8,7 @@ import { createDemoSnapshot } from './demo.js';
 import { getThemeDef, getFontDef, getFontSizeDef } from './themes.js';
 
 const TOKEN_KEY = 'nabe_gh_token_v1';
-const THEME_KEY = 'nabe_theme_v3';
+const THEME_KEY = 'nabe_theme_v4';
 const FONT_KEY = 'nabe_font_v2';
 const FONT_SIZE_KEY = 'nabe_font_size_v1';
 const CALM_HUES = [152, 168, 185, 205, 32, 22, 44, 138, 195, 14, 120, 175];
@@ -68,7 +68,7 @@ export class NabeStore {
   constructor() {
     this.isDemo = new URLSearchParams(window.location.search).get('demo') === '1';
     this.token = localStorage.getItem(TOKEN_KEY) || '';
-    this.theme = localStorage.getItem(THEME_KEY) || 'wp-light';
+    this.theme = localStorage.getItem(THEME_KEY) || 'wp-dark';
     this.font = localStorage.getItem(FONT_KEY) || 'system';
     this.fontSize = localStorage.getItem(FONT_SIZE_KEY) || 'md';
     this.gh = new GitHubClient({ token: this.token, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
