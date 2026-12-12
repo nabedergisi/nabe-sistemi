@@ -459,7 +459,7 @@ a {
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  padding: 13px 16px;
+  padding: var(--chat-row-py, 13px) 16px;
   text-align: left;
   background: transparent;
 }

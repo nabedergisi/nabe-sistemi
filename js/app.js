@@ -351,6 +351,87 @@ function renderChatList() {
       `;
     })
     .join('');
+
+  fitChatListRows();
+}
+
+const BASE_CHAT_ROW_PY = 13;
+const MIN_CHAT_ROW_PY = 10.5;
+const MAX_CHAT_ROW_PY = 22;
+
+function fitChatListRows({ force = false } = {}) {
+  if (activeTab !== 'chats') return;
+  if (!force && el.chatList.scrollTop > 0 && el.chatList.style.getPropertyValue('--chat-row-py')) {
+    return;
+  }
+
+  const H = el.chatList.clientHeight;
+  if (H <= 0) return;
+
+  const rows = el.chatList.querySelectorAll('.chat-row');
+  if (rows.length === 0) {
+    el.chatList.style.removeProperty('--chat-row-py');
+    return;
+  }
+
+  const cs = getComputedStyle(rows[0]);
+  const curPad =
+    (parseFloat(cs.paddingTop) || BASE_CHAT_ROW_PY) +
+    (parseFloat(cs.paddingBottom) || BASE_CHAT_ROW_PY);
+
+  const contentHeights = [];
+  let totalBase = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const ch = Math.max(0, rows[i].getBoundingClientRect().height - curPad);
+    contentHeights.push(ch);
+    totalBase += ch + 2 * BASE_CHAT_ROW_PY;
+    if (totalBase > H + 300) break;
+  }
+
+  // If all chats fit comfortably without scrolling, keep default padding
+  if (contentHeights.length === rows.length && totalBase <= H) {
+    el.chatList.style.setProperty('--chat-row-py', `${BASE_CHAT_ROW_PY}px`);
+    return;
+  }
+
+  // Pick row count k so S_k(p) = sum(c_1..c_k) + 2*k*p === H:
+  // row k finishes with full symmetric bottom padding p above the bottom nav,
+  // and row k+1 starts at H (its text starts at H + p, fully hidden until scrolled).
+  let bestPad = null;
+  let bestDist = Infinity;
+  let cumContent = 0;
+
+  for (let k = 1; k <= contentHeights.length; k++) {
+    cumContent += contentHeights[k - 1];
+    const p = (H - cumContent) / (2 * k);
+    if (p >= MIN_CHAT_ROW_PY && p <= MAX_CHAT_ROW_PY) {
+      const dist = Math.abs(p - BASE_CHAT_ROW_PY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestPad = p;
+      }
+    }
+    if (cumContent + 2 * k * MIN_CHAT_ROW_PY > H) break;
+  }
+
+  // Fallback for very short viewports: push the next row's text strictly below H
+  if (bestPad === null) {
+    cumContent = 0;
+    for (let k = 1; k <= contentHeights.length; k++) {
+      cumContent += contentHeights[k - 1];
+      const pHideNext = (H + 2 - cumContent) / (2 * k + 1);
+      if (pHideNext >= MIN_CHAT_ROW_PY && pHideNext <= MAX_CHAT_ROW_PY) {
+        bestPad = pHideNext;
+        break;
+      }
+    }
+  }
+
+  const finalPad = bestPad !== null ? Number(bestPad.toFixed(2)) : BASE_CHAT_ROW_PY;
+  const nextVal = `${finalPad}px`;
+  if (el.chatList.style.getPropertyValue('--chat-row-py') !== nextVal) {
+    el.chatList.style.setProperty('--chat-row-py', nextVal);
+  }
 }
 
 async function openCategoryChat(catId, { pushHistory = true } = {}) {
@@ -1310,6 +1391,14 @@ window.addEventListener('keydown', (e) => {
 // ============================================================================
 // Bootstrap & Service Worker
 // ============================================================================
+
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => fitChatListRows({ force: true })).observe(el.chatList);
+} else {
+  window.addEventListener('resize', () => fitChatListRows({ force: true }));
+}
+
+document.fonts?.ready?.then(() => fitChatListRows({ force: true }));
 
 store.subscribe(renderAll);
 store.init();
