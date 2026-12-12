@@ -22,19 +22,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Decode signing keystore (if configured)
-        if: ${{ secrets.NABE_KEYSTORE_B64 != '' }}
-        run: |
-          mkdir -p android/build
-          echo "${{ secrets.NABE_KEYSTORE_B64 }}" | base64 -d > android/build/release.jks
-
-      - name: Build Nabe.apk
+      - name: Build and sign Nabe.apk
         env:
-          KEYSTORE_PATH: ${{ secrets.NABE_KEYSTORE_B64 != '' && 'android/build/release.jks' || '' }}
-          KEY_ALIAS: ${{ secrets.NABE_KEY_ALIAS || 'nabe' }}
-          KEYSTORE_PASS: ${{ secrets.NABE_KEYSTORE_PASS || 'nabedebug' }}
-          KEY_PASS: ${{ secrets.NABE_KEY_PASS || 'nabedebug' }}
-        run: bash android/build-apk.sh
+          NABE_KEYSTORE_B64: ${{ secrets.NABE_KEYSTORE_B64 }}
+          NABE_KEY_ALIAS: ${{ secrets.NABE_KEY_ALIAS }}
+          NABE_KEYSTORE_PASS: ${{ secrets.NABE_KEYSTORE_PASS }}
+          NABE_KEY_PASS: ${{ secrets.NABE_KEY_PASS }}
+        run: |
+          if [[ -n "$NABE_KEYSTORE_B64" ]]; then
+            mkdir -p android/build
+            printf '%s' "$NABE_KEYSTORE_B64" | base64 -d > android/build/release.jks
+            export KEYSTORE_PATH="android/build/release.jks"
+            export KEY_ALIAS="${NABE_KEY_ALIAS:-nabe}"
+            export KEYSTORE_PASS="$NABE_KEYSTORE_PASS"
+            export KEY_PASS="${NABE_KEY_PASS:-$NABE_KEYSTORE_PASS}"
+          fi
+          bash android/build-apk.sh
 
       - name: Upload Nabe.apk artifact
         uses: actions/upload-artifact@v4
