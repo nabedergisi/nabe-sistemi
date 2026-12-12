@@ -388,7 +388,8 @@ a {
 .filter-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
   padding: 4px 14px 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -402,15 +403,17 @@ a {
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   height: 32px;
-  padding: 0 13px;
+  padding: 0 11px;
   border-radius: 999px;
   background: var(--wp-chip-bg);
   color: var(--text-secondary);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .filter-chip.active {
@@ -1355,12 +1358,17 @@ a {
 }
 
 .text-area {
-  min-height: 100px;
-  resize: vertical;
+  min-height: 104px;
+  resize: none;
+  scrollbar-width: none;
+}
+
+.text-area::-webkit-scrollbar {
+  display: none;
 }
 
 .text-area.sm {
-  min-height: 78px;
+  min-height: 92px;
   font-size: 13.5px;
 }
 
