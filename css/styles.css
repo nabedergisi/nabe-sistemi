@@ -451,7 +451,7 @@ a {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 92px;
+  padding-bottom: 20px;
 }
 
 .chat-row {
@@ -606,33 +606,8 @@ a {
 }
 
 /* ==========================================================================
-   Squircle Green FAB & Bottom Navigation
+   Bottom Navigation
    ========================================================================== */
-.fab {
-  position: absolute;
-  right: 16px;
-  bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--wp-green);
-  color: var(--wp-green-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
-  z-index: 10;
-}
-
-.fab svg {
-  width: 24px;
-  height: 24px;
-}
-
-.fab:active {
-  transform: scale(0.95);
-}
-
 .bottom-nav {
   display: flex;
   align-items: stretch;

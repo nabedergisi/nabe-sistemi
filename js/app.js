@@ -50,7 +50,6 @@ const el = {
   btnLoadMoreHistory: document.getElementById('btn-load-more-history'),
   requestList: document.getElementById('request-list'),
   btnNewRequestInline: document.getElementById('btn-new-request-inline'),
-  fabNewRequest: document.getElementById('fab-new-request'),
 
   chatEmptyDesktop: document.getElementById('chat-empty-desktop'),
   chatActiveView: document.getElementById('chat-active-view'),
@@ -295,8 +294,6 @@ function renderBadges() {
   const pendingReq = store.getPendingQueueCount();
   el.navQueueBadge.textContent = String(pendingReq);
   el.navQueueBadge.classList.toggle('hidden', pendingReq === 0);
-
-  el.fabNewRequest.classList.toggle('hidden', activeTab !== 'chats');
 }
 
 function renderChatList() {
@@ -1076,7 +1073,6 @@ el.navItems.forEach((btn) => {
     el.tabInputs.classList.toggle('active', tab === 'inputs');
     el.tabHistory.classList.toggle('active', tab === 'history');
     el.tabRequests.classList.toggle('active', tab === 'requests');
-    el.fabNewRequest.classList.toggle('hidden', tab !== 'chats');
 
     if (tab === 'chats') el.brandTitle.textContent = 'Nabe';
     else if (tab === 'inputs') el.brandTitle.textContent = 'Girdiler';
@@ -1254,7 +1250,6 @@ el.historyList.addEventListener('click', (e) => {
   });
 });
 
-el.fabNewRequest.addEventListener('click', () => openNewRequestScreen());
 el.btnNewRequestInline.addEventListener('click', () => openNewRequestScreen());
 
 el.requestList.addEventListener('click', async (e) => {
