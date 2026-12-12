@@ -891,7 +891,7 @@ a {
 .msg-wrap.unread .msg-bubble {
   background: var(--wp-bubble-in);
   border-top-left-radius: 3px;
-  padding: 10px 13px 7px;
+  padding: 10px 13px 4px;
 }
 
 .msg-wrap.unread .msg-bubble::before {
@@ -963,14 +963,14 @@ a {
   height: 14px;
 }
 
-/* Incoming Unread Footer: Clean Neutral Cross & Thumbs-Up */
+/* Incoming Unread Footer: Clean Neutral Cross & Thumbs-Up (no top divider, tighter spacing) */
 .msg-action-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border-subtle);
+  margin-top: 2px;
+  margin-left: -4px;
+  margin-right: -4px;
 }
 
 .symbol-btn {
@@ -978,7 +978,7 @@ a {
   align-items: center;
   justify-content: center;
   width: 34px;
-  height: 32px;
+  height: 30px;
   border-radius: 50%;
   color: var(--text-secondary);
 }
