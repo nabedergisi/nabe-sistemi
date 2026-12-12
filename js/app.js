@@ -29,7 +29,6 @@ const el = {
   searchInput: document.getElementById('search-input'),
   btnClearSearch: document.getElementById('btn-clear-search'),
   btnOpenSettings: document.getElementById('btn-open-settings'),
-  btnSync: document.getElementById('btn-sync'),
 
   navItems: document.querySelectorAll('.nav-item'),
   navUnreadBadge: document.getElementById('nav-unread-badge'),
@@ -277,27 +276,12 @@ el.btnSettingsBack.addEventListener('click', () => closeSettingsScreen());
 function renderAll() {
   if (el.filterStarIcon) el.filterStarIcon.innerHTML = WP_ICONS.starSvg;
   el.setupOverlay.classList.toggle('hidden', !store.needsSetup());
-  renderSyncStatus();
   renderBadges();
   renderChatList();
   if (activeTab === 'inputs') renderInputsList();
   if (activeTab === 'history') renderHistoryList();
   if (activeTab === 'requests') renderRequestList();
   if (selectedCatId) renderActiveChat();
-}
-
-function renderSyncStatus() {
-  el.btnSync.className = 'icon-btn sync-icon-btn';
-  if (store.isDemo) return;
-  if (!navigator.onLine || store.syncState === 'offline') {
-    el.btnSync.classList.add('offline');
-  } else if (store.syncState === 'syncing') {
-    el.btnSync.classList.add('syncing');
-  } else if (store.syncState === 'error') {
-    el.btnSync.classList.add('error');
-  } else if (store.pendingOps.length > 0) {
-    el.btnSync.classList.add('pending');
-  }
 }
 
 function renderBadges() {
@@ -1171,11 +1155,14 @@ el.btnClearSearch.addEventListener('click', () => {
   renderAll();
 });
 
-el.btnSync.addEventListener('click', async () => {
-  if (store.isDemo) return;
+let lastAutoSyncAt = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || store.isDemo || !store.token) return;
+  const now = Date.now();
+  if (now - lastAutoSyncAt < 20000) return;
+  lastAutoSyncAt = now;
   await store.refreshFromRemote();
   if (selectedCatId) await store.loadChat(selectedCatId, { forceRemote: true });
-  renderAll();
 });
 
 el.btnOpenSettings.addEventListener('click', () => openSettingsScreen());

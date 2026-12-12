@@ -291,33 +291,6 @@ a {
   color: var(--star);
 }
 
-.sync-icon-btn.syncing svg {
-  animation: spinSync 0.9s linear infinite;
-}
-
-@keyframes spinSync {
-  to { transform: rotate(360deg); }
-}
-
-.sync-indicator-dot {
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.sync-icon-btn.pending .sync-indicator-dot,
-.sync-icon-btn.offline .sync-indicator-dot {
-  background: #F4C44E;
-}
-
-.sync-icon-btn.error .sync-indicator-dot {
-  background: var(--danger);
-}
-
 .wp-search-wrap {
   padding: 6px 14px 8px;
   background: var(--bg-app);
