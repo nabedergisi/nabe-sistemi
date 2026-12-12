@@ -793,6 +793,7 @@ a {
   display: flex;
   flex-direction: column;
   max-width: min(86%, 540px);
+  scroll-margin-top: 12px;
 }
 
 .msg-wrap.liked {
@@ -1029,22 +1030,6 @@ a {
   overflow: hidden;
 }
 
-.input-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 11px;
-  padding-top: 9px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 12.5px;
-  color: var(--text-secondary);
-}
-
-.input-read-more {
-  color: var(--wp-green);
-  font-weight: 600;
-}
-
 .reader-header-title {
   flex: 1;
   min-width: 0;
@@ -1071,15 +1056,6 @@ a {
   margin-bottom: 18px;
   font-size: 13px;
   color: var(--text-secondary);
-}
-
-.input-reader-badge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--wp-chip-active-bg);
-  color: var(--wp-chip-active-text);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .input-reader-text {

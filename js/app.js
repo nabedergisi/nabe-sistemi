@@ -283,6 +283,21 @@ function renderAll() {
   if (selectedCatId) renderActiveChat();
 }
 
+function updateAppIconBadge(unread) {
+  if (store.isDemo) return;
+  try {
+    if (unread > 0) {
+      if (typeof navigator.setAppBadge === 'function') {
+        navigator.setAppBadge(unread).catch(() => {});
+      }
+    } else if (typeof navigator.clearAppBadge === 'function') {
+      navigator.clearAppBadge().catch(() => {});
+    }
+  } catch {
+    // Ignore on browsers that do not support Badging API
+  }
+}
+
 function renderBadges() {
   const unread = store.getTotalUnreadCount();
   el.navUnreadBadge.textContent = unread > 99 ? '99+' : String(unread);
@@ -290,6 +305,8 @@ function renderBadges() {
 
   el.countUnreadChip.textContent = unread > 99 ? '99+' : String(unread);
   el.countUnreadChip.classList.toggle('hidden', unread === 0);
+
+  updateAppIconBadge(unread);
 
   const pendingReq = store.getPendingQueueCount();
   el.navQueueBadge.textContent = String(pendingReq);
@@ -434,12 +451,15 @@ function fitChatListRows({ force = false } = {}) {
   }
 }
 
+let lastChatMessagesHtml = '';
+
 async function openCategoryChat(catId, { pushHistory = true } = {}) {
   const cat = store.getCategory(catId);
   if (!cat) return;
 
   selectedCatId = catId;
   starFilterOnly = false;
+  lastChatMessagesHtml = '';
   el.app.classList.add('chat-open');
   el.chatEmptyDesktop.classList.add('hidden');
   el.chatActiveView.classList.remove('hidden');
@@ -464,6 +484,7 @@ async function openCategoryChat(catId, { pushHistory = true } = {}) {
 function closeCategoryChat({ fromPopState = false } = {}) {
   selectedCatId = null;
   starFilterOnly = false;
+  lastChatMessagesHtml = '';
   el.app.classList.remove('chat-open');
   el.chatActiveView.classList.add('hidden');
   el.chatEmptyDesktop.classList.remove('hidden');
@@ -503,40 +524,32 @@ function renderActiveChat({ scrollToNew = false } = {}) {
   if (!chat) return;
 
   const allMsgs = chat.messages || [];
-  let liked = allMsgs.filter((m) => m.status === 'liked');
-  const unread = allMsgs.filter((m) => m.status === 'unread');
-  if (starFilterOnly) liked = liked.filter((m) => m.starred);
+  const visibleMsgs = starFilterOnly
+    ? allMsgs.filter((m) => m.status === 'liked' && m.starred)
+    : allMsgs.filter((m) => m.status === 'liked' || m.status === 'unread');
 
   const chunks = [];
 
-  if (cat.status === 'candidate') {
-    chunks.push(`<div class="wp-pill">Yeni kategori adayı</div>`);
-  }
-
-  if (liked.length === 0 && unread.length === 0) {
+  if (visibleMsgs.length === 0) {
     chunks.push(`<div class="empty-state"><p>Bu görünümde nabe yok.</p></div>`);
   }
 
-  for (const m of liked) {
-    chunks.push(`
-      <article class="msg-wrap liked" data-msg-id="${esc(m.id)}">
-        <div class="msg-bubble" data-liked-bubble="${esc(m.id)}">
-          <div class="msg-text">${esc(m.text)}</div>
-          <div class="msg-liked-footer">
-            ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${WP_ICONS.starSvg}</span>` : ''}
-            <button type="button" class="msg-more-btn" data-msg-menu="${esc(m.id)}" aria-label="Nabe seçenekleri">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-            </button>
+  for (const m of visibleMsgs) {
+    if (m.status === 'liked') {
+      chunks.push(`
+        <article class="msg-wrap liked" data-msg-id="${esc(m.id)}">
+          <div class="msg-bubble" data-liked-bubble="${esc(m.id)}">
+            <div class="msg-text">${esc(m.text)}</div>
+            <div class="msg-liked-footer">
+              ${m.starred ? `<span class="msg-star-icon" aria-label="Yıldızlı">${WP_ICONS.starSvg}</span>` : ''}
+              <button type="button" class="msg-more-btn" data-msg-menu="${esc(m.id)}" aria-label="Nabe seçenekleri">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </button>
+            </div>
           </div>
-        </div>
-      </article>
-    `);
-  }
-
-  if (unread.length > 0 && !starFilterOnly) {
-    chunks.push(`<div class="wp-pill" id="unread-divider">${unread.length} yeni nabe</div>`);
-
-    for (const m of unread) {
+        </article>
+      `);
+    } else if (m.status === 'unread') {
       chunks.push(`
         <article class="msg-wrap unread" data-msg-id="${esc(m.id)}">
           <div class="msg-bubble">
@@ -555,13 +568,19 @@ function renderActiveChat({ scrollToNew = false } = {}) {
     }
   }
 
+  const nextHtml = chunks.join('');
+  if (!scrollToNew && nextHtml === lastChatMessagesHtml) {
+    return;
+  }
+
   const prevScroll = el.chatMessages.scrollTop;
-  el.chatMessages.innerHTML = chunks.join('');
+  el.chatMessages.innerHTML = nextHtml;
+  lastChatMessagesHtml = nextHtml;
 
   if (scrollToNew) {
-    const divider = document.getElementById('unread-divider');
-    if (divider) {
-      divider.scrollIntoView({ behavior: 'auto', block: 'start' });
+    const firstUnread = el.chatMessages.querySelector('.msg-wrap.unread');
+    if (firstUnread) {
+      firstUnread.scrollIntoView({ behavior: 'auto', block: 'start' });
     } else {
       el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
     }
@@ -618,7 +637,6 @@ function renderInputsList() {
   el.inputsList.innerHTML = items
     .map((item) => {
       const label = getInputSourceLabel(item);
-      const countText = item.generatedCount ? `${item.generatedCount} nabe` : 'Üretildi';
       return `
         <button type="button" class="input-card" data-input-id="${esc(item.id)}">
           <div class="input-card-top">
@@ -626,10 +644,6 @@ function renderInputsList() {
             <span class="input-card-date">${esc(formatListDate(item.createdAt))}</span>
           </div>
           <div class="input-card-text">${esc(item.seed)}</div>
-          <div class="input-card-foot">
-            <span>${esc(countText)}</span>
-            <span class="input-read-more">Oku ›</span>
-          </div>
         </button>
       `;
     })
@@ -651,9 +665,6 @@ function openInputReader(item, { pushHistory = true } = {}) {
 
   const metaParts = [];
   if (dateText) metaParts.push(`<span>${esc(dateText)}</span>`);
-  if (item.generatedCount) {
-    metaParts.push(`<span class="input-reader-badge">${item.generatedCount} nabe üretildi</span>`);
-  }
 
   let catsHtml = '';
   if (cats.length > 0) {
