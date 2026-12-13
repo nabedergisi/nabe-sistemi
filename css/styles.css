@@ -803,7 +803,11 @@ a {
 
 .msg-wrap.unread {
   align-self: flex-start;
-  width: min(88%, 540px);
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: min(100%, 580px);
   padding-left: 7px;
 }
 
@@ -838,9 +842,11 @@ a {
 }
 
 .msg-wrap.unread .msg-bubble {
+  flex: 1;
+  min-width: 0;
   background: var(--wp-bubble-in);
   border-top-left-radius: 3px;
-  padding: 10px 13px 4px;
+  padding: 10px 13px;
 }
 
 .msg-wrap.unread .msg-bubble::before {
@@ -912,13 +918,14 @@ a {
   height: 14px;
 }
 
-/* Incoming Unread Footer: Clean Neutral Cross & Thumbs-Up (no top divider, tighter spacing) */
-.msg-action-footer {
+/* Incoming Unread Side Actions: Vertical Like (top) & Cross (bottom) beside bubble */
+.msg-side-actions {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 2px;
-  margin-left: -4px;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
   margin-right: -4px;
 }
 
@@ -926,15 +933,19 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 30px;
+  width: 46px;
+  height: 44px;
   border-radius: 50%;
   color: var(--text-secondary);
 }
 
+.symbol-btn:active {
+  background: rgba(233, 237, 239, 0.08);
+}
+
 .symbol-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 /* ==========================================================================

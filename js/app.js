@@ -596,14 +596,14 @@ function renderActiveChat({ scrollToNew = false } = {}) {
         <article class="msg-wrap unread" data-msg-id="${esc(m.id)}">
           <div class="msg-bubble">
             <div class="msg-text">${esc(m.text)}</div>
-            <div class="msg-action-footer">
-              <button type="button" class="symbol-btn pass-symbol" data-action="pass" data-msg-id="${esc(m.id)}" aria-label="Geç">
-                ${WP_ICONS.passSvg}
-              </button>
-              <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
-                ${WP_ICONS.likeOutlineSvg}
-              </button>
-            </div>
+          </div>
+          <div class="msg-side-actions">
+            <button type="button" class="symbol-btn like-symbol" data-action="like" data-msg-id="${esc(m.id)}" aria-label="Beğen">
+              ${WP_ICONS.likeOutlineSvg}
+            </button>
+            <button type="button" class="symbol-btn pass-symbol" data-action="pass" data-msg-id="${esc(m.id)}" aria-label="Geç">
+              ${WP_ICONS.passSvg}
+            </button>
           </div>
         </article>
       `);
