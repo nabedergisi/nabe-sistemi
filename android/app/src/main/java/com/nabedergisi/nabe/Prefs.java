@@ -73,4 +73,14 @@ final class Prefs {
     static void markAskedNotificationPermission(Context ctx) {
         sp(ctx).edit().putBoolean(KEY_ASKED_NOTIF, true).apply();
     }
+
+    static String getIconStyle(Context ctx) {
+        String s = sp(ctx).getString("icon_style", "2a");
+        return "4a".equals(s) ? "4a" : "2a";
+    }
+
+    static void setIconStyle(Context ctx, String style) {
+        String clean = "4a".equals(style) ? "4a" : "2a";
+        sp(ctx).edit().putString("icon_style", clean).apply();
+    }
 }

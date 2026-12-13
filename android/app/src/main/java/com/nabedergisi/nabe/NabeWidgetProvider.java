@@ -55,6 +55,17 @@ public class NabeWidgetProvider extends AppWidgetProvider {
 
     private static void updateSingleWidget(Context ctx, AppWidgetManager mgr, int widgetId, int count) {
         RemoteViews views = new RemoteViews(ctx.getPackageName(), R.layout.widget_nabe_icon);
+        String style = Prefs.getIconStyle(ctx);
+
+        if ("4a".equals(style)) {
+            views.setImageViewResource(R.id.widget_icon, R.drawable.ic_widget_nabe_4a);
+            views.setInt(R.id.widget_badge, "setBackgroundResource", R.drawable.widget_badge_bg_4a);
+            views.setTextColor(R.id.widget_badge, 0xFF0A3820);
+        } else {
+            views.setImageViewResource(R.id.widget_icon, R.drawable.ic_widget_nabe_2a);
+            views.setInt(R.id.widget_badge, "setBackgroundResource", R.drawable.widget_badge_bg_2a);
+            views.setTextColor(R.id.widget_badge, 0xFF0A0F10);
+        }
 
         if (count > 0) {
             String label = count > 99 ? "99+" : String.valueOf(count);

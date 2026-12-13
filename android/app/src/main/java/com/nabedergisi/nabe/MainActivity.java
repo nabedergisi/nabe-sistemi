@@ -345,7 +345,42 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "1.0.3";
+            return "1.0.4";
+        }
+
+        @JavascriptInterface
+        public String getIconStyle() {
+            return Prefs.getIconStyle(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean setIconStyle(String style) {
+            final String clean = "4a".equals(style) ? "4a" : "2a";
+            Prefs.setIconStyle(MainActivity.this, clean);
+            NabeWidgetProvider.updateBadge(MainActivity.this, Prefs.getLastBadgeCount(MainActivity.this));
+            try {
+                android.content.pm.PackageManager pm = getPackageManager();
+                String pkg = getPackageName();
+                ComponentName c2a = new ComponentName(pkg, pkg + ".Launcher2A");
+                ComponentName c4a = new ComponentName(pkg, pkg + ".Launcher4A");
+                if ("4a".equals(clean)) {
+                    pm.setComponentEnabledSetting(c4a,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                    pm.setComponentEnabledSetting(c2a,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                } else {
+                    pm.setComponentEnabledSetting(c2a,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                    pm.setComponentEnabledSetting(c4a,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                }
+            } catch (Throwable ignored) {
+            }
+            return true;
         }
 
         @JavascriptInterface
