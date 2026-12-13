@@ -10,7 +10,7 @@ const TOKEN_KEY = 'nabe_gh_token_v1';
 const CALM_HUES = [152, 168, 185, 205, 32, 22, 44, 138, 195, 14, 120, 175];
 
 export const DEFAULT_PROMPT =
-  'Anlatım bozukluğu yapabilirsin.\nBundan yola çıkarak kısa, derin şiir dizeleri gibi şeyler yaz.';
+  'Her biri yalnızca iki üç dizeden oluşan, kendi başına duran kısa ve sarsıcı şiirler yaz. Psikolojik çözümlemeler, felsefi açıklamalar veya süslü edebiyat cümleleri kurma; bunun yerine tek bir çarpıcı imgeyle insanın durumunu, dünyayla ya da birbiriyle olan gerilimini çıplak ve doğrudan söyle. Şiirsel olmayan sıradan veya sert kelimeleri bile gerektiğinde kullanmaktan çekinme; ama bunu yapay bir tuhaflık için değil, o anki hissi en keskin ve gizemli şekilde yakalamak için yap. Sözü uzatıp her şeyi açık etme; anlamın asıl ağırlığı söylenmeyen boşlukta kalsın.';
 export const DEFAULT_COUNT = 20;
 
 export function trNorm(str) {

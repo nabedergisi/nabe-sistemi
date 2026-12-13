@@ -173,14 +173,14 @@ export function createDemoSnapshot() {
 
   const queue = {
     version: 1,
-    defaultPrompt: 'Anlatım bozukluğu yapabilirsin.\nBundan yola çıkarak kısa, derin şiir dizeleri gibi şeyler yaz.',
+    defaultPrompt: 'Her biri yalnızca iki üç dizeden oluşan, kendi başına duran kısa ve sarsıcı şiirler yaz. Psikolojik çözümlemeler, felsefi açıklamalar veya süslü edebiyat cümleleri kurma; bunun yerine tek bir çarpıcı imgeyle insanın durumunu, dünyayla ya da birbiriyle olan gerilimini çıplak ve doğrudan söyle. Şiirsel olmayan sıradan veya sert kelimeleri bile gerektiğinde kullanmaktan çekinme; ama bunu yapay bir tuhaflık için değil, o anki hissi en keskin ve gizemli şekilde yakalamak için yap. Sözü uzatıp her şeyi açık etme; anlamın asıl ağırlığı söylenmeyen boşlukta kalsın.',
     defaultCount: 20,
     items: [
       {
         id: 'req_demo_1',
         seed: 'Ameller niyetlere göredir. Herkese niyet ettiği şey vardır.',
         count: 20,
-        prompt: 'Anlatım bozukluğu yapabilirsin.\nBundan yola çıkarak kısa, derin şiir dizeleri gibi şeyler yaz.',
+        prompt: 'Her biri yalnızca iki üç dizeden oluşan, kendi başına duran kısa ve sarsıcı şiirler yaz. Psikolojik çözümlemeler, felsefi açıklamalar veya süslü edebiyat cümleleri kurma; bunun yerine tek bir çarpıcı imgeyle insanın durumunu, dünyayla ya da birbiriyle olan gerilimini çıplak ve doğrudan söyle. Şiirsel olmayan sıradan veya sert kelimeleri bile gerektiğinde kullanmaktan çekinme; ama bunu yapay bir tuhaflık için değil, o anki hissi en keskin ve gizemli şekilde yakalamak için yap. Sözü uzatıp her şeyi açık etme; anlamın asıl ağırlığı söylenmeyen boşlukta kalsın.',
         status: 'pending',
         createdAt: iso(45),
         processedAt: null,
@@ -190,7 +190,7 @@ export function createDemoSnapshot() {
         id: 'req_demo_0',
         seed: 'Sabır, musibetin ilk anında gösterilendir.',
         count: 20,
-        prompt: 'Anlatım bozukluğu yapabilirsin.\nBundan yola çıkarak kısa, derin şiir dizeleri gibi şeyler yaz.',
+        prompt: 'Her biri yalnızca iki üç dizeden oluşan, kendi başına duran kısa ve sarsıcı şiirler yaz. Psikolojik çözümlemeler, felsefi açıklamalar veya süslü edebiyat cümleleri kurma; bunun yerine tek bir çarpıcı imgeyle insanın durumunu, dünyayla ya da birbiriyle olan gerilimini çıplak ve doğrudan söyle. Şiirsel olmayan sıradan veya sert kelimeleri bile gerektiğinde kullanmaktan çekinme; ama bunu yapay bir tuhaflık için değil, o anki hissi en keskin ve gizemli şekilde yakalamak için yap. Sözü uzatıp her şeyi açık etme; anlamın asıl ağırlığı söylenmeyen boşlukta kalsın.',
         status: 'done',
         createdAt: iso(1440),
         processedAt: iso(1380),
