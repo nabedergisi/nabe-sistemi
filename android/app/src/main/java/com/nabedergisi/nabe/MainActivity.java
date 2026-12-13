@@ -146,6 +146,7 @@ public class MainActivity extends Activity {
             registerBackHandler();
 
             try {
+                NabeFcmService.subscribeToUpdates();
                 UnreadCheckJobService.schedule(this);
             } catch (Throwable ignored) {
             }
@@ -345,7 +346,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "1.0.7";
+            return "1.0.8";
         }
 
         @JavascriptInterface

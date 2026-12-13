@@ -22,22 +22,41 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Build and sign Nabe.apk
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build and sign Nabe.apk with FCM
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           NABE_KEYSTORE_B64: ${{ secrets.NABE_KEYSTORE_B64 }}
           NABE_KEY_ALIAS: ${{ secrets.NABE_KEY_ALIAS }}
           NABE_KEYSTORE_PASS: ${{ secrets.NABE_KEYSTORE_PASS }}
           NABE_KEY_PASS: ${{ secrets.NABE_KEY_PASS }}
         run: |
+          if [[ -z "$GOOGLE_SERVICES_JSON" ]]; then
+            echo "ERROR: GOOGLE_SERVICES_JSON secret is missing"
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+          mkdir -p android/build
           if [[ -n "$NABE_KEYSTORE_B64" ]]; then
-            mkdir -p android/build
             printf '%s' "$NABE_KEYSTORE_B64" | base64 -d > android/build/release.jks
-            export KEYSTORE_PATH="android/build/release.jks"
+            export KEYSTORE_PATH="$PWD/android/build/release.jks"
             export KEY_ALIAS="${NABE_KEY_ALIAS:-nabe}"
             export KEYSTORE_PASS="$NABE_KEYSTORE_PASS"
             export KEY_PASS="${NABE_KEY_PASS:-$NABE_KEYSTORE_PASS}"
           fi
-          bash android/build-apk.sh
+
+          gradle -p android :app:assembleRelease --no-daemon
+
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          if [[ ! -f "$APK_SRC" ]]; then
+            APK_SRC="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          fi
+          cp "$APK_SRC" android/build/Nabe.apk
+          ls -lh android/build/Nabe.apk
 
       - name: Upload Nabe.apk artifact
         uses: actions/upload-artifact@v4
@@ -54,5 +73,5 @@ jobs:
           else
             gh release create v1.0.0 android/build/Nabe.apk \
               --title "Nabe Android v1.0.0" \
-              --notes "Bildirimsiz ana ekran simge rozeti (1x1 rozetli Nabe simgesi), daha büyük ana ekran simgesi ve arka plan senkronizasyonu içeren Android APK."
+              --notes "Bildirimsiz anlık FCM rozet güncellemesi ve 2A ana ekran simgesi içeren Android APK."
           fi

@@ -1,4 +1,8 @@
 android/build/
+android/.gradle/
+android/app/build/
+android/app/google-services.json
+android/local.properties
 *.apk
 *.jks
 *.keystore
