@@ -827,14 +827,10 @@ function renderRequestList() {
       return `
         <article class="request-card">
           <div class="request-top">
-            <span class="status-pill ${isPending ? 'pending' : 'done'}">${isPending ? 'Bekliyor' : `Üretildi (${req.generatedCount || req.count})`}</span>
             <span class="history-date">${esc(formatListDate(req.createdAt))}</span>
           </div>
           <div class="request-seed">${esc(req.seed)}</div>
-          <div class="request-foot">
-            <span>${req.count} adet nabe</span>
-            ${isPending ? `<button type="button" class="danger-text-btn" data-delete-req="${esc(req.id)}">İptal Et</button>` : ''}
-          </div>
+          ${isPending ? `<div class="request-foot"><button type="button" class="danger-text-btn" data-delete-req="${esc(req.id)}">İptal Et</button></div>` : ''}
         </article>
       `;
     })

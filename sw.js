@@ -1,16 +1,16 @@
-const CACHE_NAME = 'nabe-sistemi-shell-v27';
+const CACHE_NAME = 'nabe-sistemi-shell-v28';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json?v=18',
-  './css/styles.css?v=22',
+  './css/styles.css?v=23',
   './icons/wp-wallpaper-dark.png?v=8',
   './js/themes.js?v=8',
   './js/db.js',
   './js/github.js',
   './js/store.js?v=16',
   './js/demo.js?v=14',
-  './js/app.js?v=25',
+  './js/app.js?v=26',
   './icons/icon-192.png?v=16',
   './icons/icon-512.png?v=16',
   './icons/icon-maskable-192.png?v=16',

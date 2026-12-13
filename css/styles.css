@@ -1195,7 +1195,7 @@ a {
 .request-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -1227,7 +1227,7 @@ a {
 .request-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 10px;
   font-size: 12.5px;
   color: var(--text-secondary);
