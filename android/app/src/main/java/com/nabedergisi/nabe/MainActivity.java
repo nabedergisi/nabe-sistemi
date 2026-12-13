@@ -27,13 +27,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
@@ -43,143 +45,183 @@ public class MainActivity extends Activity {
     private FrameLayout rootLayout;
     private WebView webView;
     private boolean pageLoaded = false;
-    private OnBackInvokedCallback backInvokedCallback;
+    private Object backInvokedCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        configureSystemBars();
+        try {
+            rootLayout = new FrameLayout(this);
+            rootLayout.setBackgroundColor(0xFF0B141A);
+            rootLayout.setLayoutParams(new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
 
-        rootLayout = new FrameLayout(this);
-        rootLayout.setBackgroundColor(0xFF0B141A);
-        rootLayout.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
-        // Apply clean system bar + keyboard insets (essential for Android 15 edge-to-edge)
-        rootLayout.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-            @Override
-            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                if (Build.VERSION.SDK_INT >= 30) {
-                    android.graphics.Insets sys = insets.getInsets(
-                            WindowInsets.Type.systemBars() | WindowInsets.Type.ime()
-                    );
-                    v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
-                    return WindowInsets.CONSUMED;
-                } else {
-                    v.setPadding(
-                            insets.getSystemWindowInsetLeft(),
-                            insets.getSystemWindowInsetTop(),
-                            insets.getSystemWindowInsetRight(),
-                            insets.getSystemWindowInsetBottom()
-                    );
-                    return insets.consumeSystemWindowInsets();
+            // Apply clean system bar + keyboard insets (essential for Android 15 edge-to-edge)
+            rootLayout.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            return Api30Helper.applyInsets(v, insets);
+                        } else {
+                            return applyLegacyInsets(v, insets);
+                        }
+                    } catch (Throwable ignored) {
+                        return insets;
+                    }
                 }
-            }
-        });
+            });
 
-        webView = new WebView(this);
-        webView.setBackgroundColor(0xFF0B141A);
-        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        webView.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
+            webView = new WebView(this);
+            webView.setBackgroundColor(0xFF0B141A);
+            webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            webView.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
 
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setDatabaseEnabled(true);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        s.setSupportZoom(false);
-        s.setBuiltInZoomControls(false);
-        s.setDisplayZoomControls(false);
+            WebSettings s = webView.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setDatabaseEnabled(true);
+            s.setCacheMode(WebSettings.LOAD_DEFAULT);
+            s.setAllowFileAccess(false);
+            s.setAllowContentAccess(false);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            s.setSupportZoom(false);
+            s.setBuiltInZoomControls(false);
+            s.setDisplayZoomControls(false);
 
-        webView.addJavascriptInterface(new NabeBridge(), "NabeAndroid");
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost();
-                if (host != null && host.equalsIgnoreCase(APP_HOST)) {
-                    return false;
+            webView.addJavascriptInterface(new NabeBridge(), "NabeAndroid");
+            webView.setWebChromeClient(new WebChromeClient());
+            webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    Uri uri = request.getUrl();
+                    String host = uri.getHost();
+                    if (host != null && host.equalsIgnoreCase(APP_HOST)) {
+                        return false;
+                    }
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Throwable ignored) {
+                    }
+                    return true;
                 }
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Throwable ignored) {
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    pageLoaded = true;
                 }
-                return true;
-            }
 
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                pageLoaded = true;
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request != null && request.isForMainFrame() && !pageLoaded) {
-                    String offlineHtml =
-                            "<!doctype html><html lang='tr'><head><meta charset='utf-8'>"
-                            + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                            + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;"
-                            + "align-items:center;justify-content:center;background:#0B141A;color:#E9EDEF;"
-                            + "font-family:sans-serif;text-align:center;padding:24px;}"
-                            + "p{color:#8696A0;max-width:280px;line-height:1.5;}"
-                            + "button{margin-top:14px;padding:12px 24px;border:0;border-radius:12px;"
-                            + "background:#21C063;color:#0B141A;font-size:15px;font-weight:700;}</style>"
-                            + "</head><body><h2>Bağlantı Yok</h2>"
-                            + "<p>Nabe açılırken internet bağlantısı kurulamadı.</p>"
-                            + "<button onclick=\"location.replace('" + APP_URL + "')\">Tekrar Dene</button>"
-                            + "</body></html>";
-                    view.loadDataWithBaseURL(null, offlineHtml, "text/html", "UTF-8", null);
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                    if (request != null && request.isForMainFrame() && !pageLoaded) {
+                        String offlineHtml =
+                                "<!doctype html><html lang='tr'><head><meta charset='utf-8'>"
+                                + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                                + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;"
+                                + "align-items:center;justify-content:center;background:#0B141A;color:#E9EDEF;"
+                                + "font-family:sans-serif;text-align:center;padding:24px;}"
+                                + "p{color:#8696A0;max-width:280px;line-height:1.5;}"
+                                + "button{margin-top:14px;padding:12px 24px;border:0;border-radius:12px;"
+                                + "background:#21C063;color:#0B141A;font-size:15px;font-weight:700;}</style>"
+                                + "</head><body><h2>Bağlantı Yok</h2>"
+                                + "<p>Nabe açılırken internet bağlantısı kurulamadı.</p>"
+                                + "<button onclick=\"location.replace('" + APP_URL + "')\">Tekrar Dene</button>"
+                                + "</body></html>";
+                        view.loadDataWithBaseURL(null, offlineHtml, "text/html", "UTF-8", null);
+                    }
                 }
+            });
+
+            rootLayout.addView(webView);
+            setContentView(rootLayout);
+
+            configureSystemBars();
+            registerBackHandler();
+
+            try {
+                UnreadCheckJobService.schedule(this);
+            } catch (Throwable ignored) {
             }
-        });
 
-        rootLayout.addView(webView);
-        setContentView(rootLayout);
+            webView.loadUrl(APP_URL);
+        } catch (Throwable t) {
+            showStartupError(t);
+        }
+    }
 
-        registerBackHandler();
-        UnreadCheckJobService.schedule(this);
+    @SuppressWarnings("deprecation")
+    private WindowInsets applyLegacyInsets(View v, WindowInsets insets) {
+        v.setPadding(
+                insets.getSystemWindowInsetLeft(),
+                insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(),
+                insets.getSystemWindowInsetBottom()
+        );
+        return insets.consumeSystemWindowInsets();
+    }
 
-        webView.loadUrl(APP_URL);
+    private void showStartupError(Throwable t) {
+        try {
+            StringWriter sw = new StringWriter();
+            t.printStackTrace(new PrintWriter(sw));
+            ScrollView scroll = new ScrollView(this);
+            scroll.setBackgroundColor(0xFF0B141A);
+            TextView tv = new TextView(this);
+            tv.setTextColor(0xFFE9EDEF);
+            tv.setTextSize(13f);
+            tv.setPadding(36, 72, 36, 48);
+            tv.setTextIsSelectable(true);
+            tv.setText("Nabe başlatılırken hata oluştu (Android " + Build.VERSION.RELEASE
+                    + " / API " + Build.VERSION.SDK_INT + "):\n\n" + sw.toString());
+            scroll.addView(tv);
+            setContentView(scroll);
+        } catch (Throwable ignored) {
+        }
     }
 
     @SuppressWarnings("deprecation")
     private void configureSystemBars() {
-        Window window = getWindow();
-        if (window == null) return;
-        window.setStatusBarColor(0xFF0B141A);
-        window.setNavigationBarColor(0xFF0B141A);
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false);
-            WindowInsetsController ctrl = window.getInsetsController();
-            if (ctrl != null) {
-                ctrl.setSystemBarsAppearance(0,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        try {
+            final Window window = getWindow();
+            if (window == null) return;
+            window.setStatusBarColor(0xFF0B141A);
+            window.setNavigationBarColor(0xFF0B141A);
+            if (Build.VERSION.SDK_INT >= 30) {
+                Api30Helper.setDecorFitsFalse(window);
+                if (rootLayout != null) {
+                    rootLayout.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                Api30Helper.configureDarkSystemBars(window);
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    });
+                }
             }
+        } catch (Throwable ignored) {
         }
     }
 
     private void registerBackHandler() {
         if (Build.VERSION.SDK_INT >= 33) {
-            backInvokedCallback = new OnBackInvokedCallback() {
-                @Override
-                public void onBackInvoked() {
-                    handleBackPress();
-                }
-            };
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, backInvokedCallback);
+            try {
+                backInvokedCallback = Api33BackHelper.register(this, new Runnable() {
+                    @Override
+                    public void run() {
+                        handleBackPress();
+                    }
+                });
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -236,16 +278,63 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (Build.VERSION.SDK_INT >= 33 && backInvokedCallback != null) {
             try {
-                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback);
+                Api33BackHelper.unregister(this, backInvokedCallback);
             } catch (Throwable ignored) {
             }
+            backInvokedCallback = null;
         }
         if (webView != null) {
-            rootLayout.removeView(webView);
+            if (rootLayout != null) {
+                rootLayout.removeView(webView);
+            }
             webView.destroy();
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static final class Api30Helper {
+        static WindowInsets applyInsets(View v, WindowInsets insets) {
+            android.graphics.Insets sys = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.ime()
+            );
+            v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+            return WindowInsets.CONSUMED;
+        }
+
+        static void setDecorFitsFalse(Window window) {
+            window.setDecorFitsSystemWindows(false);
+        }
+
+        static void configureDarkSystemBars(Window window) {
+            WindowInsetsController ctrl = window.getInsetsController();
+            if (ctrl != null) {
+                ctrl.setSystemBarsAppearance(0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        }
+    }
+
+    private static final class Api33BackHelper {
+        static Object register(Activity activity, final Runnable onBack) {
+            android.window.OnBackInvokedCallback cb = new android.window.OnBackInvokedCallback() {
+                @Override
+                public void onBackInvoked() {
+                    onBack.run();
+                }
+            };
+            activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            return cb;
+        }
+
+        static void unregister(Activity activity, Object cb) {
+            if (cb instanceof android.window.OnBackInvokedCallback) {
+                activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                        (android.window.OnBackInvokedCallback) cb);
+            }
+        }
     }
 
     private final class NabeBridge {
@@ -256,7 +345,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "1.0.0";
+            return "1.0.1";
         }
 
         @JavascriptInterface
