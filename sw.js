@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nabe-sistemi-shell-v26';
+const CACHE_NAME = 'nabe-sistemi-shell-v27';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL_ASSETS = [
   './js/github.js',
   './js/store.js?v=16',
   './js/demo.js?v=14',
-  './js/app.js?v=24',
+  './js/app.js?v=25',
   './icons/icon-192.png?v=16',
   './icons/icon-512.png?v=16',
   './icons/icon-maskable-192.png?v=16',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();

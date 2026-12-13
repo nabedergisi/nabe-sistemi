@@ -151,6 +151,7 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {
             }
 
+            webView.clearCache(true);
             webView.loadUrl(APP_URL);
         } catch (Throwable t) {
             showStartupError(t);
