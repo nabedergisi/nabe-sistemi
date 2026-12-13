@@ -826,9 +826,7 @@ function renderRequestList() {
       const isPending = req.status === 'pending';
       return `
         <article class="request-card">
-          <div class="request-top">
-            <span class="history-date">${esc(formatListDate(req.createdAt))}</span>
-          </div>
+          <span class="history-date request-date">${esc(formatListDate(req.createdAt))}</span>
           <div class="request-seed">${esc(req.seed)}</div>
           ${isPending ? `<div class="request-foot"><button type="button" class="danger-text-btn" data-delete-req="${esc(req.id)}">İptal Et</button></div>` : ''}
         </article>

@@ -1141,6 +1141,7 @@ a {
   padding: 13px 15px;
   border-radius: 14px;
   background: var(--bg-elevated);
+  display: flow-root;
 }
 
 .history-text {
@@ -1192,6 +1193,11 @@ a {
   flex-shrink: 0;
 }
 
+.request-date {
+  float: right;
+  margin: 2px 0 4px 12px;
+}
+
 .request-top {
   display: flex;
   align-items: center;
@@ -1225,6 +1231,7 @@ a {
 }
 
 .request-foot {
+  clear: both;
   display: flex;
   align-items: center;
   justify-content: flex-end;
