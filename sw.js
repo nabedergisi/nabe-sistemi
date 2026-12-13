@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nabe-sistemi-shell-v24';
+const CACHE_NAME = 'nabe-sistemi-shell-v25';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const SHELL_ASSETS = [
   './js/github.js',
   './js/store.js?v=16',
   './js/demo.js?v=14',
-  './js/app.js?v=22',
+  './js/app.js?v=23',
   './icons/icon-192.png?v=16',
   './icons/icon-512.png?v=16',
   './icons/icon-maskable-192.png?v=16',

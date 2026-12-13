@@ -178,8 +178,6 @@ function renderSettingsBody(savedNotice = false) {
   const isNative = Boolean(window.NabeAndroid?.isNativeApp?.());
   const hasWidget = isNative ? Boolean(window.NabeAndroid?.hasBadgeWidget?.()) : false;
   const canPin = isNative ? Boolean(window.NabeAndroid?.canPinBadgeIcon?.()) : false;
-  const canSwitchIcon = isNative && typeof window.NabeAndroid?.setIconStyle === 'function';
-  const currentIconStyle = canSwitchIcon ? (window.NabeAndroid.getIconStyle?.() === '4a' ? '4a' : '2a') : '2a';
   const showInstallBlock = !isNative && Boolean(deferredInstallPrompt);
 
   el.settingsBody.innerHTML = `
@@ -197,44 +195,6 @@ function renderSettingsBody(savedNotice = false) {
             ${
               !hasWidget && canPin
                 ? '<button type="button" id="btn-pin-badge-icon" class="primary-btn full">Ana Ekrana Rozetli Simge Ekle</button>'
-                : ''
-            }
-            ${
-              canSwitchIcon
-                ? `<div class="icon-picker-block">
-                    <span class="field-label" style="margin-bottom:6px;display:block;">Uygulama & Rozet Logosu</span>
-                    <div class="icon-picker-grid">
-                      <button type="button" class="icon-pick-card ${currentIconStyle === '2a' ? 'active' : ''}" data-icon-style="2a">
-                        <span class="icon-pick-preview">
-                          <svg viewBox="0 0 120 120" width="48" height="48" aria-hidden="true">
-                            <defs>
-                              <radialGradient id="sbg2a" cx="32%" cy="24%" r="78%"><stop offset="0%" stop-color="#22282C"/><stop offset="68%" stop-color="#111517"/><stop offset="100%" stop-color="#080A0B"/></radialGradient>
-                              <linearGradient id="sgr2a" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#55EE93"/><stop offset="100%" stop-color="#118340"/></linearGradient>
-                            </defs>
-                            <circle cx="60" cy="60" r="56" fill="url(#sbg2a)"/>
-                            <polygon points="34,88 34,32 47,32 47,88" fill="#F3EED9"/>
-                            <polygon points="73,88 73,32 86,32 86,88" fill="#F3EED9"/>
-                            <polygon points="50,32 62,32 70,88 58,88" fill="url(#sgr2a)"/>
-                          </svg>
-                          <span class="icon-pick-mini-badge badge-2a">8</span>
-                        </span>
-                        <span class="icon-pick-title">2A · Geometrik N</span>
-                      </button>
-                      <button type="button" class="icon-pick-card ${currentIconStyle === '4a' ? 'active' : ''}" data-icon-style="4a">
-                        <span class="icon-pick-preview">
-                          <svg viewBox="0 0 120 120" width="48" height="48" aria-hidden="true">
-                            <defs>
-                              <radialGradient id="sbg4a" cx="30%" cy="22%" r="82%"><stop offset="0%" stop-color="#20854F"/><stop offset="56%" stop-color="#104F2E"/><stop offset="100%" stop-color="#072515"/></radialGradient>
-                            </defs>
-                            <circle cx="60" cy="60" r="56" fill="url(#sbg4a)"/>
-                            <text x="58" y="84" text-anchor="middle" fill="#F3EED9" font-size="84" font-weight="700" font-style="italic" font-family="Georgia, serif">n</text>
-                          </svg>
-                          <span class="icon-pick-mini-badge badge-4a">8</span>
-                        </span>
-                        <span class="icon-pick-title">4A · Zümrüt n</span>
-                      </button>
-                    </div>
-                  </div>`
                 : ''
             }
             <button type="button" id="btn-native-battery" class="secondary-btn full">Arka Plan / Pil Ayarları</button>
@@ -288,15 +248,6 @@ function renderSettingsBody(savedNotice = false) {
     setTimeout(() => {
       if (settingsOpen) renderSettingsBody(false);
     }, 1200);
-  });
-
-  el.settingsBody.querySelectorAll('[data-icon-style]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const style = btn.dataset.iconStyle === '4a' ? '4a' : '2a';
-      window.NabeAndroid?.setIconStyle?.(style);
-      renderSettingsBody(false);
-      showToast(style === '4a' ? 'Logo: 4A Zümrüt n olarak güncellendi' : 'Logo: 2A Geometrik N olarak güncellendi');
-    });
   });
 
   document.getElementById('btn-native-battery')?.addEventListener('click', () => {
@@ -1533,6 +1484,14 @@ if (typeof ResizeObserver !== 'undefined') {
 }
 
 document.fonts?.ready?.then(() => fitChatListRows({ force: true }));
+
+try {
+  if (window.NabeAndroid?.getIconStyle?.() === '4a') {
+    window.NabeAndroid.setIconStyle?.('2a');
+  }
+} catch {
+  // Ignore bridge errors
+}
 
 store.subscribe(renderAll);
 store.init();
