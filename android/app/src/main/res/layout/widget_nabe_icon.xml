@@ -8,8 +8,8 @@
     android:padding="2dp">
 
     <FrameLayout
-        android:layout_width="64dp"
-        android:layout_height="62dp">
+        android:layout_width="68dp"
+        android:layout_height="64dp">
 
         <ImageView
             android:id="@+id/widget_icon"
@@ -25,6 +25,8 @@
             android:layout_width="wrap_content"
             android:layout_height="24dp"
             android:layout_gravity="bottom|end"
+            android:layout_marginEnd="2dp"
+            android:layout_marginBottom="1dp"
             android:background="@drawable/widget_badge_bg_2a"
             android:forceDarkAllowed="false"
             android:gravity="center"
