@@ -3,7 +3,7 @@
  * Full-screen Back-button Settings • Official Dark Wallpaper • Neutral -> Green Like Button
  */
 
-import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=15';
+import { NabeStore, trNorm, DEFAULT_PROMPT, DEFAULT_COUNT } from './store.js?v=16';
 import { WP_ICONS } from './themes.js?v=8';
 
 const store = new NabeStore();

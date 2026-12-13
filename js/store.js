@@ -115,6 +115,19 @@ export class NabeStore {
     return !this.isDemo && !this.token;
   }
 
+  syncNativeCredentials() {
+    if (this.isDemo) return;
+    try {
+      if (this.token) {
+        window.NabeAndroid?.setCredentials?.(this.token, DEFAULT_OWNER, DEFAULT_REPO);
+      } else {
+        window.NabeAndroid?.clearCredentials?.();
+      }
+    } catch {
+      // Ignore bridge errors outside Android wrapper
+    }
+  }
+
   async connectToken(token) {
     const clean = (token || '').trim();
     const testClient = new GitHubClient({ token: clean, owner: DEFAULT_OWNER, repo: DEFAULT_REPO });
@@ -122,6 +135,7 @@ export class NabeStore {
     this.token = clean;
     this.gh.setToken(clean);
     localStorage.setItem(TOKEN_KEY, clean);
+    this.syncNativeCredentials();
     await this.refreshFromRemote();
     this.emit();
   }
@@ -130,6 +144,7 @@ export class NabeStore {
     this.token = '';
     this.gh.setToken('');
     localStorage.removeItem(TOKEN_KEY);
+    this.syncNativeCredentials();
     this.emit();
   }
 
@@ -183,6 +198,7 @@ export class NabeStore {
     this.emit();
 
     if (this.token) {
+      this.syncNativeCredentials();
       if (this.pendingOps.length > 0 && navigator.onLine) {
         await this.flushSync();
       }
